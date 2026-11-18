@@ -1,15 +1,19 @@
-import { doc, runTransaction } from "firebase/firestore"
-import { Order, OrderPayment } from "@/types/orders"
+import {
+  doc,
+  runTransaction,
+  serverTimestamp,
+  Timestamp,
+} from "firebase/firestore"
+import { Order, OrderPayment, OrderPaymentPayload } from "@/types/orders"
 import { ORDERS_COLLECTION } from "./firebase-orders"
 import firebaseFunctions from "./firebase-functions"
 
 type PaymentResult = Pick<Order, "paymentHistory" | "balance"> | null
 
-const getTotalPaid = (payments: OrderPayment[]) =>
+const getTotalPaid = (payments: OrderPaymentPayload[]) =>
   payments.reduce((sum, p) => sum + p.amount, 0)
 
-// balance is always derived, so it can't drift from the history
-const computeBalance = (order: Order, payments: OrderPayment[]) =>
+const computeBalance = (order: Order, payments: OrderPaymentPayload[]) =>
   order.total - order.downPayment - getTotalPaid(payments)
 
 const getOrderRef = (orderId: string) =>
@@ -25,24 +29,21 @@ const addPayment = async (
 
   return runTransaction(firebaseFunctions.db, async (tx) => {
     const ref = getOrderRef(orderId)
-
     if (!ref) return null
 
     const snap = await tx.get(ref)
     if (!snap.exists()) throw new Error("Order not found")
 
     const order = snap.data() as Order
-    const paymentHistory = [
+    const now = Timestamp.now() // serverTimestamp() is not allowed inside arrays
+
+    const paymentHistory: OrderPayment[] = [
       ...(order.paymentHistory ?? []),
-      {
-        ...payment,
-        dateCreated: new Date(),
-        dateUpdated: new Date(),
-      },
+      { ...payment, dateCreated: now, dateUpdated: now },
     ]
     const balance = computeBalance(order, paymentHistory)
 
-    tx.update(ref, { paymentHistory, balance, dateUpdated: new Date() })
+    tx.update(ref, { paymentHistory, balance, dateUpdated: serverTimestamp() })
     return { paymentHistory, balance }
   })
 }
@@ -55,7 +56,6 @@ const updatePayment = async (
 
   return runTransaction(firebaseFunctions.db, async (tx) => {
     const ref = getOrderRef(orderId)
-
     if (!ref) return null
 
     const snap = await tx.get(ref)
@@ -63,25 +63,26 @@ const updatePayment = async (
 
     const order = snap.data() as Order
     const current = order.paymentHistory ?? []
-    if (!current.some((p) => p.id === payment.id)) {
-      throw new Error("Payment not found")
-    }
+    const existing = current.find((p) => p.id === payment.id)
+    if (!existing) throw new Error("Payment not found")
 
-    // replace the whole item, so fields from the old method don't linger
+    // replace the whole item, but keep the original dateCreated
+    const updated: OrderPayment = {
+      ...payment,
+      dateCreated: existing.dateCreated,
+      dateUpdated: Timestamp.now(),
+    }
     const paymentHistory = current.map((p) =>
-      p.id === payment.id
-        ? {
-            ...payment,
-            dateUpdated: new Date(),
-          }
-        : p
+      p.id === payment.id ? updated : p
     )
     const balance = computeBalance(order, paymentHistory)
 
-    tx.update(ref, { paymentHistory, balance, dateUpdated: new Date() })
+    tx.update(ref, { paymentHistory, balance, dateUpdated: serverTimestamp() })
     return { paymentHistory, balance }
   })
 }
+
+// deletePayment stays the same
 
 const deletePayment = async (
   orderId: string,
@@ -106,7 +107,7 @@ const deletePayment = async (
 
     const balance = computeBalance(order, paymentHistory)
 
-    tx.update(ref, { paymentHistory, balance, dateUpdated: new Date() })
+    tx.update(ref, { paymentHistory, balance, dateUpdated: serverTimestamp() })
     return { paymentHistory, balance }
   })
 }

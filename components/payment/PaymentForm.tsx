@@ -19,6 +19,7 @@ import { FormAction } from "@/types/common"
 import dayjs from "dayjs"
 import Select from "../common/Select"
 import { paymentsFirebase } from "@/firebase/firebase-payments"
+import { serverTimestamp } from "firebase/firestore"
 
 interface OrderFormProps {
   onClose?: () => void
@@ -27,7 +28,7 @@ interface OrderFormProps {
 const INITIAL_DATA: OrderPayment = {
   id: "",
   amount: 0,
-  date: new Date(),
+  date: dayjs().format("YYYY-MM-DD"),
   paymentMethod: PaymentMethod.Cash,
   note: "",
 }

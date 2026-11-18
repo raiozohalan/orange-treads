@@ -1,4 +1,5 @@
-import { PerfumeProduct, Product, Shoes, WatchProduct } from "./products"
+import { FieldValue, Timestamp } from "firebase/firestore"
+import { PerfumeProduct, Shoes, WatchProduct } from "./products"
 
 export enum OrderStatus {
   Processing = "processing",
@@ -8,8 +9,8 @@ export enum OrderStatus {
 }
 
 export type ProductDetails = (Shoes | PerfumeProduct | WatchProduct) & {
-  dateCreated?: Date
-  dateUpdated?: Date
+  dateCreated?: Timestamp 
+  dateUpdated?: Timestamp 
 }
 
 export interface OrderItems {
@@ -52,10 +53,10 @@ export enum Bank {
 interface BasePayment {
   id: string
   amount: number
-  date: Date
+  date: string
   note?: string
-  dateCreated?: Date
-  dateUpdated?: Date
+  dateCreated?: Timestamp 
+  dateUpdated?: Timestamp 
 }
 
 export interface CashPayment extends BasePayment {
@@ -75,6 +76,10 @@ export interface BankPayment extends BasePayment {
 }
 
 export type OrderPayment = CashPayment | EWalletPayment | BankPayment
+export type OrderPaymentPayload = Omit<CashPayment | EWalletPayment | BankPayment, "dateCreated" | "dateUpdated"> & {
+  dateCreated?: FieldValue 
+  dateUpdated?: FieldValue 
+}
 
 export interface Order {
   id?: string
@@ -90,6 +95,6 @@ export interface Order {
 }
 
 export interface OrderWithAuditFields extends Order {
-  dateCreated: Date
-  dateUpdated: Date
+  dateCreated: Timestamp 
+  dateUpdated: Timestamp 
 }

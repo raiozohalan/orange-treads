@@ -4,6 +4,7 @@ import { Product } from "@/types/products"
 import firebaseFunctions from "./firebase-functions"
 import { buildSearchKeywords } from "./search"
 import { buildFilterConstraints, RangeFilter } from "./filters"
+import { serverTimestamp } from "firebase/firestore"
 
 // Union-aware version of keyof: collects keys from every product variant
 type AllKeys<T> = T extends unknown ? keyof T : never
@@ -58,8 +59,8 @@ const getItemsById = async (prizeId: string): Promise<Product | null> => {
 const addNewProduct = async (product: Product): Promise<string | null> => {
   const newId = await firebaseFunctions.addItem(PRODUCTS_COLLECTION, {
     ...withSearchKeywords(product),
-    dateCreated: new Date(),
-    dateUpdated: new Date(),
+    dateCreated: serverTimestamp(),
+    dateUpdated: serverTimestamp(),
   })
   return newId ?? null
 }
@@ -78,7 +79,7 @@ const updateProduct = async (
   try {
     await firebaseFunctions.updateItem(PRODUCTS_COLLECTION, productId, {
       ...withSearchKeywords(product),
-      dateUpdated: new Date(),
+      dateUpdated: serverTimestamp(),
     })
     return true
   } catch (e) {

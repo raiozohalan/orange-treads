@@ -1,7 +1,7 @@
 "use client"
 
 import { useAppStore } from "@/providers/app-store-provider"
-import { Order } from "@/types/orders"
+import { OrderWithAuditFields } from "@/types/orders"
 import { Button } from "../common"
 import { ChevronsRight, CreditCard, Trash } from "react-feather"
 import { TableBodySkeleton } from "../common/TableSkeleton"
@@ -10,11 +10,12 @@ import { FormAction } from "@/types/common"
 import Link from "next/link"
 import classNames from "@/utils/classNames"
 import { buttonVariants } from "../common/Button"
+import dayjs from "dayjs"
 
 interface FieldConfig {
   label: string
-  keyName: keyof Order
-  type: "number" | "string"
+  keyName: keyof OrderWithAuditFields
+  type: "number" | "string" | "date"
 }
 
 const COMMON_FIELDS: FieldConfig[] = [
@@ -23,6 +24,8 @@ const COMMON_FIELDS: FieldConfig[] = [
   { label: "Down Payment", keyName: "downPayment", type: "number" },
   { label: "Discount", keyName: "discount", type: "number" },
   { label: "Profit", keyName: "profit", type: "number" },
+  { label: "Balance", keyName: "balance", type: "number" },
+  { label: "Date", keyName: "dateCreated", type: "date" },
 ]
 
 const COMMON_FIELDS_COUNT = COMMON_FIELDS.length + 2
@@ -50,9 +53,6 @@ const OrderList = () => {
               </th>
             ))}
             <th className="border border-gray-600 p-2 text-left w-11">
-              Balance
-            </th>
-            <th className="border border-gray-600 p-2 text-left w-11">
               Actions
             </th>
           </tr>
@@ -69,9 +69,20 @@ const OrderList = () => {
   )
 }
 
-const OrderRow = ({ order }: { order: Order }) => {
+const OrderRow = ({ order }: { order: OrderWithAuditFields }) => {
   const setCurrentOrder = useAppStore((state) => state.setCurrentOrder)
   const setPayment = useAppStore((state) => state.setPayment)
+
+  const rowValue = (field: FieldConfig) => {
+    const fieldValue = order[field.keyName]
+    if (field.keyName === "dateCreated") {
+      return dayjs(order.dateCreated.toDate()).format("MMM DD, YYYY")
+    } else if (field.type === "number") {
+      return money(Number(fieldValue ?? 0))
+    }
+
+    return String(fieldValue ?? "")
+  }
 
   return (
     <tr key={order.id}>
@@ -80,14 +91,9 @@ const OrderRow = ({ order }: { order: Order }) => {
           key={field.keyName + " " + index}
           className="border border-gray-600 p-2 text-gray-300"
         >
-          {field.type === "string"
-            ? String(order[field.keyName] ?? "")
-            : money(Number(order[field.keyName] ?? 0))}
+          {rowValue(field)}
         </td>
       ))}
-      <td key="balance" className="border border-gray-600 p-2 text-gray-300">
-        {money(Number(order.balance ?? 0))}
-      </td>
       <td className="flex items-center border border-gray-600 p-2">
         <Button
           variant="secondary"

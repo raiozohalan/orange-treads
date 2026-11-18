@@ -6,11 +6,10 @@ import {
   OrderWithAuditFields,
 } from "@/types/orders"
 import { Product } from "@/types/products"
+import { FieldValue, Timestamp } from "firebase/firestore"
 
-interface OrderForm extends Order {
+interface OrderForm extends OrderWithAuditFields {
   type: FormAction
-  dateCreated?: Date
-  dateUpdated?: Date
 }
 
 type PaymentForm = OrderPayment & { type: FormAction; orderId: string }

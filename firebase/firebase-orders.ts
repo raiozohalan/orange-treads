@@ -1,5 +1,6 @@
 "use client"
 
+import { serverTimestamp } from "firebase/firestore"
 import firebaseFunctions from "./firebase-functions"
 import { Order, OrderWithAuditFields } from "@/types/orders"
 
@@ -44,14 +45,24 @@ const addNewOrder = async (
   "id" | "dateCreated" | "dateUpdated"
 > | null> => {
   const dates = {
-    dateCreated: new Date(),
-    dateUpdated: new Date(),
+    dateCreated: serverTimestamp(),
+    dateUpdated: serverTimestamp(),
   }
   const newId = await firebaseFunctions.addItem(ORDERS_COLLECTION, {
     ...order,
     ...dates,
   })
-  return newId ? { id: newId, ...dates } : null
+
+  if(newId){
+    const res = await firebaseFunctions.getItem(ORDERS_COLLECTION, newId)
+    return {
+      id: newId,
+      dateCreated: res.dateCreated,
+      dateUpdated: res.dateUpdated,
+    } 
+  }
+
+  return null
 }
 
 /**
@@ -65,7 +76,7 @@ const updateOrder = async (orderId: string, order: Order): Promise<boolean> => {
   try {
     await firebaseFunctions.updateItem(ORDERS_COLLECTION, orderId, {
       ...order,
-      dateUpdated: new Date(),
+      dateUpdated: serverTimestamp(),
     })
     return true
   } catch (e) {

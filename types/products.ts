@@ -1,3 +1,5 @@
+import { FieldValue, Timestamp } from "firebase/firestore";
+
 /** Shoes */
 export const SHOE_SIZES = {
   US: {
@@ -281,6 +283,6 @@ export interface WatchProduct extends BaseProduct {
 }
 
 export type Product = (ShoesProduct | PerfumeProduct | WatchProduct) & {
-  dateCreated?: Date
-  dateUpdated?: Date
+  dateCreated?: Timestamp 
+  dateUpdated?: Timestamp 
 }
