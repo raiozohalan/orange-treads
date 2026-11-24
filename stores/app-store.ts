@@ -9,8 +9,20 @@ import {
   createProductsSlice,
   type ProductsSlice,
 } from "./slices/products-slice"
+import {
+  createOrderPaymentsSlice,
+  OrderPaymentsSlice,
+} from "./slices/order-payments-slice"
+import {
+  createOrderProductsSlice,
+  OrderProductsSlice,
+} from "./slices/order-products-slice"
 
-export type AppState = SpinWheelSlice & OrdersSlice & ProductsSlice
+export type AppState = SpinWheelSlice &
+  OrdersSlice &
+  OrderProductsSlice &
+  OrderPaymentsSlice &
+  ProductsSlice
 export type AppStoreInit = Partial<AppState>
 
 // factory, not a module-level singleton — this is what makes it request-safe
@@ -21,7 +33,9 @@ export const createAppStore = (init?: AppStoreInit) =>
         ...init,
         ...createSpinWheelSlice(set),
         ...createOrdersSlice(set),
-        ...createProductsSlice(set)
+        ...createOrderPaymentsSlice(set),
+        ...createOrderProductsSlice(set),
+        ...createProductsSlice(set),
       }),
       { name: "orange-treads" }
     )
