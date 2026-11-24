@@ -82,6 +82,31 @@ const updatePayment = async (
   })
 }
 
+const recalculateBalance = async (
+  orderId: string
+): Promise<PaymentResult> => {
+  if (!firebaseFunctions.db) return null
+
+  return runTransaction(firebaseFunctions.db, async (tx) => {
+    const ref = getOrderRef(orderId)
+    if (!ref) return null
+
+    const snap = await tx.get(ref)
+    if (!snap.exists()) throw new Error("Order not found")
+
+    const order = snap.data() as Order
+    const paymentHistory = order.paymentHistory ?? []
+    const balance = computeBalance(order, paymentHistory)
+
+    // skip the write if nothing drifted
+    if (balance !== order.balance) {
+      tx.update(ref, { balance, dateUpdated: serverTimestamp() })
+    }
+
+    return { paymentHistory, balance }
+  })
+}
+
 // deletePayment stays the same
 
 const deletePayment = async (
@@ -116,4 +141,5 @@ export const paymentsFirebase = {
   addPayment,
   updatePayment,
   deletePayment,
+  recalculateBalance,
 }

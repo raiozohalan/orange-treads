@@ -214,7 +214,7 @@ const updateItem = async (
   data: Record<string, any>
 ) => {
   if (!db) {
-    return
+    return null
   }
   const itemRef = doc(db, table, id)
   const result = await updateDoc(itemRef, data)

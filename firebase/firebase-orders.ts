@@ -53,13 +53,13 @@ const addNewOrder = async (
     ...dates,
   })
 
-  if(newId){
+  if (newId) {
     const res = await firebaseFunctions.getItem(ORDERS_COLLECTION, newId)
     return {
       id: newId,
       dateCreated: res.dateCreated,
       dateUpdated: res.dateUpdated,
-    } 
+    }
   }
 
   return null
@@ -72,16 +72,28 @@ const addNewOrder = async (
  * deleteDoc) and throw on failure, so success is determined via try/catch
  * rather than the resolved value.
  */
-const updateOrder = async (orderId: string, order: Order): Promise<boolean> => {
+const updateOrder = async (
+  orderId: string,
+  order: Order
+): Promise<Order | null> => {
   try {
-    await firebaseFunctions.updateItem(ORDERS_COLLECTION, orderId, {
-      ...order,
-      dateUpdated: serverTimestamp(),
-    })
-    return true
+    const updateRes = await firebaseFunctions.updateItem(
+      ORDERS_COLLECTION,
+      orderId,
+      {
+        ...order,
+        dateUpdated: serverTimestamp(),
+      }
+    )
+    if (updateRes) {
+      const res = await getOrderById(orderId)
+      return res ?? null
+    }
+
+    return null
   } catch (e) {
     console.error("Error updating order: ", e)
-    return false
+    return null
   }
 }
 
