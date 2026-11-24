@@ -5,11 +5,21 @@ export const INITIAL_CUSTOMER_DETAILS = {
   customerName: "",
   address: "",
   downPayment: 0,
+  total: 0,
+  balance: 0,
 }
 
-/** Balance moves opposite to the down payment: paying more lowers it. */
-export const getUpdatedBalance = (order: Order, downPayment: number): number =>
-  order.balance - (downPayment - order.downPayment)
+/** Balance = total minus down payment: paying more lowers it, never below 0. */
+export const getUpdatedBalance = (
+  order: Pick<Order, "total" | "downPayment">,
+  downPayment: number
+): number => {
+  const total = order?.total ?? 0
+  const balance = total - (downPayment || 0)
+
+  // round to cents to avoid floating-point drift, and clamp overpayment
+  return Math.max(0, Math.round(balance * 100) / 100)
+}
 
 export const calculateOrderTotals = (items: OrderItems[] = []): OrderTotals =>
   items.reduce<OrderTotals>(

@@ -10,6 +10,8 @@ import { useLoadOrder } from "@/hooks/useLoadOrder"
 import { useCustomerDetails } from "@/hooks/useCustomerDetails"
 import { useOrderSubmit } from "@/hooks/useOrderSubmit"
 import { ORDER_TABS } from "./OrderForm/index"
+import { useMemo } from "react"
+import { getUpdatedBalance } from "@/utils/orderUtils"
 
 const Dot = () => (
   <div className="w-1.5 h-1.5 bg-gray-700 rounded-full overflow-hidden" />
@@ -24,6 +26,12 @@ const OrderForm = ({ orderId }: { orderId?: string }) => {
   const { userDetails, handleChange, reset } = useCustomerDetails()
 
   useLoadOrder(orderId)
+
+  const balance = useMemo(() => {
+    if (!currentOrder) return 0
+
+    return getUpdatedBalance(currentOrder, userDetails.downPayment)
+  }, [currentOrder, userDetails.downPayment])
 
   const handleClose = () => {
     reset()
@@ -108,7 +116,7 @@ const OrderForm = ({ orderId }: { orderId?: string }) => {
             </span>
             <Dot />
             <span className="block text-base text-white font-bold">
-              Balance: {money(currentOrder?.balance ?? 0)}
+              Balance: {money(balance)}
             </span>
             <Dot />
             <Summary />
