@@ -1,5 +1,6 @@
 import { FieldValue, Timestamp } from "firebase/firestore"
 import { PerfumeProduct, Shoes, WatchProduct } from "./products"
+import { Freebies } from "./freebies"
 
 export enum OrderStatus {
   Processing = "processing",
@@ -88,6 +89,7 @@ export interface Order {
   address: string
   orderItems: OrderItems[]
   paymentHistory?: OrderPayment[]
+  freebiesHistory?: Freebies[]
   total: number
   profit: number
   discount: number
