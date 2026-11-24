@@ -21,10 +21,10 @@ interface FieldConfig {
 const COMMON_FIELDS: FieldConfig[] = [
   { label: "Name", keyName: "customerName", type: "string" },
   { label: "Total", keyName: "total", type: "number" },
+  { label: "Balance", keyName: "balance", type: "number" },
   { label: "Down Payment", keyName: "downPayment", type: "number" },
   { label: "Discount", keyName: "discount", type: "number" },
   { label: "Profit", keyName: "profit", type: "number" },
-  { label: "Balance", keyName: "balance", type: "number" },
   { label: "Date", keyName: "dateCreated", type: "date" },
 ]
 
@@ -75,7 +75,7 @@ const OrderRow = ({ order }: { order: OrderWithAuditFields }) => {
 
   const rowValue = (field: FieldConfig) => {
     const fieldValue = order[field.keyName]
-    if (field.keyName === "dateCreated") {
+    if (field.keyName === "dateCreated" && order?.dateCreated?.toDate) {
       return dayjs(order.dateCreated.toDate()).format("MMM DD, YYYY")
     } else if (field.type === "number") {
       return money(Number(fieldValue ?? 0))
