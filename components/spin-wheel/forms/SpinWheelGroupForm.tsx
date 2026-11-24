@@ -1,16 +1,16 @@
 "use client"
 
 import React, { useEffect, useState } from "react"
-import { Button, TextField } from "../common"
-import TextArea from "../common/TextArea"
-import ToggleSwitch from "../common/ToogleSwitch"
+import { Button, TextField } from "@/components/common"
+import TextArea from "@/components/common/TextArea"
+import ToggleSwitch from "@/components/common/ToogleSwitch"
 import { addWheelGroup, updateWheelGroup } from "@/firebase/spin-wheel"
-import { LoadingSpinner } from "../icons"
+import { LoadingSpinner } from "@/components/icons"
 import { WheelGroup } from "@/types/spin-wheel"
 import { useAppStore } from "@/providers/app-store-provider"
 import getDialogActions from "@/utils/dialog"
 import { toast } from "sonner"
-import Dialog from "../common/Dialog"
+import Dialog from "@/components/common/Dialog"
 
 const InitialGroup: WheelGroup = {
   id: "",

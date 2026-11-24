@@ -1,18 +1,18 @@
 "use client"
 
 import React, { useEffect, useState } from "react"
-import { Button, TextField } from "../common"
-import ToggleSwitch from "../common/ToogleSwitch"
+import { Button, TextField } from "@/components/common"
+import ToggleSwitch from "@/components/common/ToogleSwitch"
 import {
   addWheelPrize,
   getWheelPrizes,
   updateWheelPrize,
 } from "@/firebase/spin-wheel"
-import { LoadingSpinner } from "../icons"
+import { LoadingSpinner } from "@/components/icons"
 import { WheelPrize } from "@/types/spin-wheel"
 import firebaseStorageFunctions from "@/firebase/firebase-storage"
 import getDialogActions from "@/utils/dialog"
-import Dialog from "../common/Dialog"
+import Dialog from "@/components/common/Dialog"
 import { toast } from "sonner"
 import { useAppStore } from "@/providers/app-store-provider"
 import { Trash, Upload } from "react-feather"
@@ -148,7 +148,9 @@ const SpinWheelPrizeForm = ({
   return (
     <Dialog id={MODAL_ID} popover="manual">
       <div className="dialog-content flex flex-col items-center justify-center w-90 py-4 px-6">
-        <h2 className="text-2xl font-bold text-white">{data?.id ? "Update" : "Add"} Prize</h2>
+        <h2 className="text-2xl font-bold text-white">
+          {data?.id ? "Update" : "Add"} Prize
+        </h2>
         <form
           onSubmit={handleOnSubmit}
           method="dialog"

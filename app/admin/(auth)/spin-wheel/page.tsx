@@ -1,10 +1,10 @@
 "use client"
 
 import { Button, TextField } from "@/components/common"
-import SpinWheelGroupForm from "@/components/forms/SpinWheelGroupForm"
+import SpinWheelGroupForm from "@/components/spin-wheel/forms/SpinWheelGroupForm"
 import SpinWheelPrizeForm, {
   InitialPrize,
-} from "@/components/forms/SpinWheelPrizeForm"
+} from "@/components/spin-wheel/forms/SpinWheelPrizeForm"
 import { getClientAuth } from "@/firebase/init"
 import {
   deleteWheelGroup,
