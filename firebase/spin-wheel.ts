@@ -12,6 +12,16 @@ import firebaseFunctions from "./firebase-functions"
 const GROUP_COLLECTION = "spin_wheel_group"
 const PRIZE_COLLECTION = "spin_wheel_prizes"
 
+export async function getWheelGroups(): Promise<WheelGroup[] | null> {
+  const data = await firebaseFunctions.getItems(GROUP_COLLECTION)
+
+  if (!data || data?.length === 0) {
+    return null
+  }
+
+  return data as WheelGroup[]
+}
+
 /**
  * Fetch a single spin wheel group by its document ID.
  * @param groupId - e.g. "XfQbC7gqYZsYuhbuBABE"
@@ -79,6 +89,28 @@ export async function addWheelGroup(
 ): Promise<string | null> {
   const newId = await firebaseFunctions.addItem(GROUP_COLLECTION, group)
   return newId ?? null
+}
+
+/**
+ * Add an existing prize ID to a wheel group's `prizeIds`.
+ * Always fetches the latest group first so the array isn't stale.
+ * Returns the updated `prizeIds`, or null on failure.
+ */
+export async function addPrizeIdToWheelGroup(
+  groupId: string,
+  prizeId: string
+): Promise<string[] | null> {
+  const group = await getWheelGroup(groupId)
+  if (!group) {
+    console.error("Wheel group not found: ", groupId)
+    return null
+  }
+
+  const currentIds = group.prizeIds ?? []
+  const prizeIds = [...currentIds, prizeId]
+  const updated = await updateWheelGroup(groupId, { prizeIds })
+
+  return updated ? prizeIds : null
 }
 
 /**

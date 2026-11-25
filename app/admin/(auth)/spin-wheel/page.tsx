@@ -7,13 +7,14 @@ import SpinWheelPrizeForm, {
 } from "@/components/spin-wheel/forms/SpinWheelPrizeForm"
 import { getClientAuth } from "@/firebase/init"
 import {
+  addPrizeIdToWheelGroup,
   deleteWheelGroup,
   deleteWheelPrize,
   getWheelGroupWithPrizes,
   getWheelPrizes,
   updateWheelGroup,
 } from "@/firebase/spin-wheel"
-import { useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import { useAppStore } from "@/providers/app-store-provider"
 import debounce from "@/utils/debounce"
 import { ChevronRight, Edit, LifeBuoy, Plus, Trash } from "react-feather"
@@ -99,19 +100,15 @@ const page = () => {
     }
   }
 
-  const handleAddPriceToGroup = async (prize: WheelPrize) => {
+  const handleAddPriceToGroup = useCallback(async (prize: WheelPrize) => {
     if (!currentGroup?.id)
       return toast.error("No current group selected", {
         toasterId: "bottom-right",
       })
 
-    const { prizeIds, prizes, ...rest } = currentGroup
-    await updateWheelGroup(currentGroup?.id, {
-      ...rest,
-      prizeIds: [...prizeIds, prize.id],
-    })
+    await addPrizeIdToWheelGroup(currentGroup.id,prize.id)
     setCurrentGroupPrizes([...currentGroup.prizes, prize])
-  }
+  }, [currentGroup])
 
   const handleSearchPrizes = useMemo(
     () =>
@@ -265,7 +262,7 @@ const page = () => {
               )}
             </div>
           </div>
-          {!!currentGroup?.id && <SpineWheelPreview />}
+          {!!currentGroup?.id && <SpineWheelPreview prizes={currentGroup.prizes} />}
         </div>
       </div>
     </>
