@@ -1,4 +1,5 @@
 import { Timestamp } from "firebase/firestore"
+import { FormAction } from "./common"
 
 export interface FreebiesResult {
     prizeId: string
@@ -7,11 +8,12 @@ export interface FreebiesResult {
 
 export interface FreebiesPayload {
     id?: string
+    type: FormAction
     wheelGroupId: string
-    result: FreebiesResult
 }
 
-export interface Freebies extends FreebiesPayload {
+export interface Freebies extends Omit<FreebiesPayload, "type"> {
     dateCreated: Timestamp
     dateUpdated: Timestamp
+    result: FreebiesResult | null
 }
