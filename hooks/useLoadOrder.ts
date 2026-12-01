@@ -8,6 +8,7 @@ import { FormAction } from "@/types/common"
 export function useLoadOrder(orderId?: string) {
   const router = useRouter()
   const setCurrentOrder = useAppStore((state) => state.setCurrentOrder)
+  const setIsFetchingCurrentOrder = useAppStore((state) => state.setIsFetchingCurrentOrder)
 
   useEffect(() => {
     if (!orderId) return
@@ -15,6 +16,7 @@ export function useLoadOrder(orderId?: string) {
 
     const load = async () => {
       try {
+        setIsFetchingCurrentOrder(true)
         const order = await ordersFirebase.getOrderById(orderId)
         if (cancelled) return
         if (order) {
@@ -28,6 +30,8 @@ export function useLoadOrder(orderId?: string) {
         toast.error(error instanceof Error ? error.message : String(error), {
           toasterId: "bottom-right",
         })
+      } finally {
+        setIsFetchingCurrentOrder(false)
       }
     }
 

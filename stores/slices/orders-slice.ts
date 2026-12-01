@@ -11,6 +11,8 @@ export interface OrdersSlice {
   orders: OrderWithAuditFields[]
   setOrders: (orders: OrderWithAuditFields[]) => void
   addNewOrder: (orders: OrderWithAuditFields) => void
+  isFetchingCurrentOrder: boolean
+  setIsFetchingCurrentOrder: (fethcing: boolean) => void
   currentOrder: OrderForm | null
   setCurrentOrder: (order: Partial<OrderForm> | null) => void
   updateOrder: (updatedOrder: Partial<Order>) => void
@@ -23,6 +25,8 @@ export const initialOrdersSlice: OrdersSlice = {
   orders: [],
   setOrders: () => {},
   addNewOrder: () => {},
+  isFetchingCurrentOrder: false,
+  setIsFetchingCurrentOrder: () => {},
   currentOrder: null,
   setCurrentOrder: () => {},
   updateOrder: () => {},
@@ -36,6 +40,9 @@ export const createOrdersSlice = (set: any): OrdersSlice => ({
   setOrders: (orders) => set({ orders }),
   addNewOrder: (newOrder: OrderWithAuditFields) =>
     set((state: OrdersSlice) => ({ orders: [...state.orders, newOrder] })),
+  isFetchingCurrentOrder: false,
+  setIsFetchingCurrentOrder: (isFetchingCurrentOrder) =>
+    set({ isFetchingCurrentOrder }),
   currentOrder: null,
   setCurrentOrder: (order) =>
     set((state: OrdersSlice) => ({
