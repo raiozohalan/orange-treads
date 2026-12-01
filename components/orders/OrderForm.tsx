@@ -118,7 +118,7 @@ const OrderForm = ({ orderId }: { orderId?: string }) => {
             <span className="block text-base text-white font-bold">
               Balance: {money(balance)}
             </span>
-            <Dot />
+            {activeTab.label !== "Freebies" && <Dot />}
             <Summary />
           </div>
           <AddButton orderId={orderId} />
