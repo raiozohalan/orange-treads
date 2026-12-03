@@ -1,6 +1,6 @@
 "use client"
 import { useAppStore } from "@/providers/app-store-provider"
-import SpinWheel from "../common/SpinWheel"
+import SpinWheel from "../common/spin-wheel/SpinWheel"
 import { Button, PercentageBar } from "../common"
 import { AlertOctagon, Loader, Trash } from "react-feather"
 import { updateWheelGroup } from "@/firebase/spin-wheel"
