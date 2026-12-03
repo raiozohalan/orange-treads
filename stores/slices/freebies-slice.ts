@@ -4,26 +4,27 @@ import { OrdersSlice } from "./orders-slice"
 
 type FreebiesForm = FreebiesPayload & { type: FormAction }
 
-export interface OrderFreebiesSlice {
+export interface FreebiesSlice {
   freebie: FreebiesForm | null
   setFreebie: (freebie: Partial<FreebiesForm> | null) => void
+  freebiesHistory: Freebies[]
   setFreebiesHistory: (freebies: Freebies[]) => void
 }
 
-export const initialOrderFreebiesSlice: OrderFreebiesSlice = {
+export const initialFreebiesSlice: FreebiesSlice = {
   freebie: null,
   setFreebie: () => {},
+  freebiesHistory: [],
   setFreebiesHistory: () => {},
 }
 
-export const createOrderFreebiesSlice = (set: any): OrderFreebiesSlice => ({
+export const createFreebiesSlice = (set: any): FreebiesSlice => ({
   freebie: null,
   setFreebie: (freebie) => set({ freebie }),
+  freebiesHistory: [],
   setFreebiesHistory: (freebies) =>
-    set((state: OrdersSlice) => ({
-      currentOrder: {
-        ...state.currentOrder,
-        freebiesHistory: freebies,
-      },
-    })),
+    set({
+      freebiesHistory: freebies,
+    }),
 })
+  

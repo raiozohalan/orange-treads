@@ -17,16 +17,13 @@ import {
   createOrderProductsSlice,
   OrderProductsSlice,
 } from "./slices/order-products-slice"
-import {
-  createOrderFreebiesSlice,
-  OrderFreebiesSlice,
-} from "./slices/order-freebies-slice"
+import { createFreebiesSlice, FreebiesSlice } from "./slices/freebies-slice"
 
 export type AppState = SpinWheelSlice &
   OrdersSlice &
   OrderProductsSlice &
   OrderPaymentsSlice &
-  OrderFreebiesSlice &
+  FreebiesSlice &
   ProductsSlice
 export type AppStoreInit = Partial<AppState>
 
@@ -40,7 +37,7 @@ export const createAppStore = (init?: AppStoreInit) =>
         ...createOrdersSlice(set),
         ...createOrderPaymentsSlice(set),
         ...createOrderProductsSlice(set),
-        ...createOrderFreebiesSlice(set),
+        ...createFreebiesSlice(set),
         ...createProductsSlice(set),
       }),
       { name: "orange-treads" }

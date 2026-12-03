@@ -1,87 +1,185 @@
 import {
+  collection,
   doc,
+  getDoc,
+  getDocs,
+  orderBy,
+  query,
   runTransaction,
-  serverTimestamp,
   Timestamp,
+  where,
 } from "firebase/firestore"
-import { Order } from "@/types/orders"
+
 import { Freebies, FreebiesPayload, FreebiesResult } from "@/types/freebies"
+
 import { ORDERS_COLLECTION } from "./firebase-orders"
 import firebaseFunctions from "./firebase-functions"
 
-type FreebiesHistoryResult = Pick<Order, "freebiesHistory"> | null
+const FREEBIES_HISTORY_COLLECTION = "freebies_history"
 
 type NewFreebie = Omit<FreebiesPayload, "id" | "type">
-type UpdateFreebieInput = Pick<Freebies, "id" | "wheelGroupId">
 
-const getOrderRef = (orderId: string) =>
-  firebaseFunctions.db
-    ? doc(firebaseFunctions.db, ORDERS_COLLECTION, orderId)
-    : null
+export type UpdateFreebieInput = { id: string } & Partial<
+  Pick<Freebies, "wheelGroupId" | "spinCount" | "spinRemaining" | "result">
+>
 
+// Each history document belongs to an order.
+type FreebieHistoryRecord = Freebies & {
+  orderId: string
+}
+
+type FreebiesHistoryResult = FreebieHistoryRecord[] | null
+
+const getOrderRef = (orderId: string) => {
+  if (!firebaseFunctions.db) return null
+
+  return doc(firebaseFunctions.db, ORDERS_COLLECTION, orderId)
+}
+
+const getHistoryRef = (freebieId: string) => {
+  if (!firebaseFunctions.db) return null
+
+  return doc(firebaseFunctions.db, FREEBIES_HISTORY_COLLECTION, freebieId)
+}
+
+/**
+ * Get a single freebie history item by ID.
+ */
+const getFreebieById = async (
+  orderId: string,
+  freebieId: string
+): Promise<FreebieHistoryRecord | null> => {
+  if (!firebaseFunctions.db) return null
+
+  const historyRef = getHistoryRef(freebieId)
+
+  if (!historyRef) return null
+
+  const snap = await getDoc(historyRef)
+
+  if (!snap.exists()) return null
+
+  const freebie = snap.data() as FreebieHistoryRecord
+
+  if (freebie.orderId !== orderId) {
+    return null
+  }
+
+  return {
+    ...freebie,
+    id: snap.id,
+  }
+}
+
+/**
+ * Get all freebie history records by order ID.
+ */
+const getFreebieHistory = async (
+  orderId: string
+): Promise<FreebiesHistoryResult> => {
+  if (!firebaseFunctions.db) return null
+
+  const historyRef = collection(
+    firebaseFunctions.db,
+    FREEBIES_HISTORY_COLLECTION
+  )
+
+  const q = query(
+    historyRef,
+    where("orderId", "==", orderId),
+    orderBy("dateCreated", "desc")
+  )
+
+  const snapshot = await getDocs(q)
+
+  return snapshot.docs.map((item) => ({
+    ...item.data(),
+    id: item.id,
+  })) as FreebieHistoryRecord[]
+}
+
+/**
+ * Add a new freebie history document.
+ */
 const addFreebie = async (
   orderId: string,
   freebie: NewFreebie
 ): Promise<FreebiesHistoryResult> => {
   if (!firebaseFunctions.db) return null
 
-  return runTransaction(firebaseFunctions.db, async (tx) => {
-    const ref = getOrderRef(orderId)
-    if (!ref) return null
+  const db = firebaseFunctions.db
+  const orderRef = getOrderRef(orderId)
 
-    const snap = await tx.get(ref)
-    if (!snap.exists()) throw new Error("Order not found")
+  if (!orderRef) return null
 
-    const order = snap.data() as Order
-    const now = Timestamp.now() // serverTimestamp() is not allowed inside arrays
+  // Generate an automatic Firestore document ID.
+  const historyRef = doc(collection(db, FREEBIES_HISTORY_COLLECTION))
 
-    const freebiesHistory: Freebies[] = [
-      ...(order.freebiesHistory ?? []),
-      {
-        ...freebie,
-        result: null,
-        id: crypto.randomUUID(),
-        dateCreated: now,
-        dateUpdated: now,
-      },
-    ]
+  await runTransaction(db, async (tx) => {
+    const snap = await tx.get(orderRef)
 
-    tx.update(ref, { freebiesHistory, dateUpdated: serverTimestamp() })
-    return { freebiesHistory }
+    if (!snap.exists()) {
+      throw new Error("Order not found")
+    }
+
+    const now = Timestamp.now()
+
+    const newFreebie: FreebieHistoryRecord = {
+      ...freebie,
+      id: historyRef.id,
+      orderId,
+      result: null,
+      dateCreated: now,
+      dateUpdated: now,
+    }
+
+    tx.set(historyRef, newFreebie)
   })
+
+  return getFreebieHistory(orderId)
 }
 
+/**
+ * Update an existing freebie history document.
+ */
 const updateFreebie = async (
   orderId: string,
   freebie: UpdateFreebieInput
 ): Promise<FreebiesHistoryResult> => {
   if (!firebaseFunctions.db) return null
 
-  return runTransaction(firebaseFunctions.db, async (tx) => {
-    const ref = getOrderRef(orderId)
-    if (!ref) return null
+  const db = firebaseFunctions.db
+  const historyRef = getHistoryRef(freebie.id)
 
-    const snap = await tx.get(ref)
-    if (!snap.exists()) throw new Error("Order not found")
+  if (!historyRef) return null
 
-    const order = snap.data() as Order
-    const current = order.freebiesHistory ?? []
+  await runTransaction(db, async (tx) => {
+    const snap = await tx.get(historyRef)
 
-    const freebiesHistory = current.map((f) =>
-      f.id === freebie.id
-        ? {
-            ...f,
-            ...freebie,
-            dateUpdated: Timestamp.now(),
-          }
-        : f
-    )
+    if (!snap.exists()) {
+      throw new Error("Freebie not found")
+    }
 
-    tx.update(ref, { freebiesHistory, dateUpdated: serverTimestamp() })
-    return { freebiesHistory }
+    const existing = snap.data() as FreebieHistoryRecord
+
+    if (existing.orderId !== orderId) {
+      throw new Error("Freebie does not belong to this order")
+    }
+
+    const { id, ...updates } = freebie
+
+    tx.update(historyRef, {
+      ...updates,
+      dateUpdated: Timestamp.now(),
+    })
   })
+
+  return getFreebieHistory(orderId)
 }
 
+/**
+ * Update the result of a freebie.
+ */
 const updateFreebieResult = async (
   orderId: string,
   freebieId: string,
@@ -89,58 +187,69 @@ const updateFreebieResult = async (
 ): Promise<FreebiesHistoryResult> => {
   if (!firebaseFunctions.db) return null
 
-  return runTransaction(firebaseFunctions.db, async (tx) => {
-    const ref = getOrderRef(orderId)
-    if (!ref) return null
+  const db = firebaseFunctions.db
+  const historyRef = getHistoryRef(freebieId)
 
-    const snap = await tx.get(ref)
-    if (!snap.exists()) throw new Error("Order not found")
+  if (!historyRef) return null
 
-    const order = snap.data() as Order
-    const current = order.freebiesHistory ?? []
-    const existing = current.find((f) => f.id === freebieId)
-    if (!existing) throw new Error("Freebie not found")
+  await runTransaction(db, async (tx) => {
+    const snap = await tx.get(historyRef)
 
-    const updated: Freebies = {
-      ...existing, // keep every other field as is
+    if (!snap.exists()) {
+      throw new Error("Freebie not found")
+    }
+
+    const existing = snap.data() as FreebieHistoryRecord
+
+    if (existing.orderId !== orderId) {
+      throw new Error("Freebie does not belong to this order")
+    }
+
+    tx.update(historyRef, {
       result,
       dateUpdated: Timestamp.now(),
-    }
-    const freebiesHistory = current.map((f) =>
-      f.id === freebieId ? updated : f
-    )
-
-    tx.update(ref, { freebiesHistory, dateUpdated: serverTimestamp() })
-    return { freebiesHistory }
+    })
   })
+
+  return getFreebieHistory(orderId)
 }
 
+/**
+ * Delete a freebie history document.
+ */
 const deleteFreebie = async (
   orderId: string,
   freebieId: string
 ): Promise<FreebiesHistoryResult> => {
   if (!firebaseFunctions.db) return null
 
-  return runTransaction(firebaseFunctions.db, async (tx) => {
-    const ref = getOrderRef(orderId)
-    if (!ref) return null
+  const db = firebaseFunctions.db
+  const historyRef = getHistoryRef(freebieId)
 
-    const snap = await tx.get(ref)
-    if (!snap.exists()) throw new Error("Order not found")
+  if (!historyRef) return null
 
-    const order = snap.data() as Order
-    const current = order.freebiesHistory ?? []
-    const freebiesHistory = current.filter((f) => f.id !== freebieId)
-    if (freebiesHistory.length === current.length) {
+  await runTransaction(db, async (tx) => {
+    const snap = await tx.get(historyRef)
+
+    if (!snap.exists()) {
       throw new Error("Freebie not found")
     }
 
-    tx.update(ref, { freebiesHistory, dateUpdated: serverTimestamp() })
-    return { freebiesHistory }
+    const existing = snap.data() as FreebieHistoryRecord
+
+    if (existing.orderId !== orderId) {
+      throw new Error("Freebie does not belong to this order")
+    }
+
+    tx.delete(historyRef)
   })
+
+  return getFreebieHistory(orderId)
 }
 
 export const freebiesFirebase = {
+  getFreebieById,
+  getFreebieHistory,
   addFreebie,
   updateFreebie,
   updateFreebieResult,
