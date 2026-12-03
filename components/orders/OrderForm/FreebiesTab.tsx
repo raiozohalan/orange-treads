@@ -15,7 +15,7 @@ const Summary = () => null
 
 const AddButton = () => {
   const currentOrder = useAppStore((state) => state.currentOrder)
-  const setCurrentOrder = useAppStore((state) => state.setCurrentOrder)
+  const setFreebiesHistory = useAppStore((state) => state.setFreebiesHistory)
   const freebie = useAppStore((state) => state.freebie)
   const setFreebie = useAppStore((state) => state.setFreebie)
 
@@ -27,7 +27,7 @@ const AddButton = () => {
       freebie.id
     )
     if (result) {
-      setCurrentOrder({ ...result })
+      setFreebiesHistory(result)
     }
     setFreebie(null)
   }

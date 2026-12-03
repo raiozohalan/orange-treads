@@ -69,6 +69,21 @@ export async function getWheelGroupWithPrizes(): Promise<
 }
 
 /**
+ * Fetch all spin wheel groups with prizes from Firestore.
+ */
+export async function getWheelGroupPrizes(
+  groupId: string
+): Promise<WheelGroupWithPrizes> {
+  const group = (await firebaseFunctions.getItem(
+    GROUP_COLLECTION,
+    groupId
+  )) as WheelGroup
+
+  const prizes = await getItemsByIds(group.prizeIds)
+  return { ...group, prizes }
+}
+
+/**
  * Fetch all spin wheel prizes from Firestore.
  */
 export async function getWheelPrizes(): Promise<WheelPrize[]> {

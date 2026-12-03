@@ -1,22 +1,33 @@
-import { useMemo } from "react"
+import { useEffect, useMemo } from "react"
 import { Gift } from "react-feather"
 import { useAppStore } from "@/providers/app-store-provider"
 import { FreebiesItem } from "./FreebiesItem"
 import { FormAction } from "@/types/common"
 import { Freebies } from "@/types/freebies"
 import { getDate } from "@/utils/timestamp"
+import { freebiesFirebase } from "@/firebase/firebase-freebies"
 
 export function FreebiesList() {
   const isFetchingCurrentOrder = useAppStore(
     (state) => state.isFetchingCurrentOrder
   )
   const currentOrder = useAppStore((state) => state.currentOrder)
-  const freebiesHistory = useAppStore(
-    (state) => state.currentOrder?.freebiesHistory
-  )
+  const freebiesHistory = useAppStore((state) => state.freebiesHistory)
+  const setFreebiesHistory = useAppStore((state) => state.setFreebiesHistory)
   const setFreebie = useAppStore((state) => state.setFreebie)
   const groups = useAppStore((state) => state.groupsWithPrizes)
   const orderId = currentOrder?.id ?? ""
+
+  useEffect(() => {
+    const fetchHistory = async () => {
+      if (currentOrder?.id) {
+        const res = await freebiesFirebase.getFreebieHistory(currentOrder.id)
+        if (res) setFreebiesHistory(res)
+      }
+    }
+
+    fetchHistory()
+  }, [currentOrder?.id])
 
   const groupMap = useMemo(
     () => new Map(groups.map((g) => [g.id, g])),

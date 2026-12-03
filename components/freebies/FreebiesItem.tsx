@@ -1,7 +1,6 @@
 import { useState } from "react"
 import { Timestamp } from "firebase/firestore"
 import {
-  Calendar as CalendarDays,
   Gift,
   Edit2 as Pencil,
   Trash2,
@@ -9,11 +8,13 @@ import {
   Clock as Hourglass,
   Share2,
   Check,
+  RotateCw,
 } from "react-feather"
 import dayjs from "dayjs"
 import { Freebies } from "@/types/freebies"
 import { WheelGroupWithPrizes } from "@/types/spin-wheel"
 import { Button } from "../common"
+import { toast } from "sonner"
 
 interface FreebiesItemProps {
   orderId: string
@@ -24,13 +25,13 @@ interface FreebiesItemProps {
 }
 
 const formatDate = (ts?: Timestamp) =>
-  dayjs(ts?.toDate()).format("MMMM DD, YYYY h:mm A")
+  ts?.toDate ? dayjs(ts.toDate()).format("MMMM DD, YYYY h:mm A") : "—"
 
-const getShareUrl = (orderId: string, templateId: string) => {
+const getShareUrl = (orderId: string, freebieId: string) => {
   const domain =
     process.env.NEXT_PUBLIC_APP_URL ??
     (typeof window !== "undefined" ? window.location.origin : "")
-  return `${domain}/freebie/${orderId}/${templateId}`
+  return `${domain}/freebie/${orderId}/${freebieId}`
 }
 
 export function FreebiesItem({
@@ -42,14 +43,20 @@ export function FreebiesItem({
 }: FreebiesItemProps) {
   const [copied, setCopied] = useState(false)
 
-  const { result } = freebie
-  const prize = result
-    ? group?.prizes.find((p) => p.id === result.prizeId)
-    : undefined
-  const accent = prize?.color ?? "#10b981"
+  const { result, spinCount = 0, spinRemaining } = freebie
+  const remaining = spinRemaining ?? spinCount
+  const used = Math.max(spinCount - remaining, 0)
+  const remainingPct = spinCount > 0 ? (remaining / spinCount) * 100 : 0
+  const exhausted = spinCount > 0 && remaining <= 0
 
   const handleShare = async () => {
-    const url = getShareUrl(orderId, freebie.wheelGroupId)
+    if (freebie?.id === undefined) {
+      toast.error("Freebie ID is undefined. Cannot share.", {
+        toasterId: "bottom-right",
+      })
+      return
+    }
+    const url = getShareUrl(orderId, freebie.id)
 
     if (typeof navigator !== "undefined" && navigator.share) {
       try {
@@ -86,9 +93,8 @@ export function FreebiesItem({
       {/* left accent bar */}
       <span
         className={`absolute inset-y-0 left-0 w-1 rounded-r-full ${
-          result ? "" : "bg-zinc-700"
+          result ? "bg-emerald-500" : "bg-zinc-700"
         }`}
-        style={result ? { backgroundColor: accent } : undefined}
       />
 
       <div className="space-y-4 p-4 pl-6">
@@ -99,12 +105,15 @@ export function FreebiesItem({
               <Gift className="h-5 w-5" />
             </div>
             <div className="min-w-0">
-              <p className="text-[11px] font-medium uppercase tracking-wider text-zinc-500">
+              {/* <p className="text-[11px] font-medium uppercase tracking-wider text-zinc-500">
                 Template
-              </p>
+              </p> */}
               <p className="truncate text-sm font-semibold text-zinc-100">
                 {group?.name ?? "Unknown template"}
               </p>
+              <div className="text-xs text-zinc-500">
+                Added {formatDate(freebie.dateCreated)}
+              </div>
             </div>
           </div>
 
@@ -123,7 +132,7 @@ export function FreebiesItem({
 
             {!result && (
               <>
-                {orderId && (
+                {orderId && !exhausted && (
                   <Button
                     type="button"
                     aria-label="Share freebie"
@@ -174,17 +183,12 @@ export function FreebiesItem({
         {result ? (
           <div className="flex items-center gap-4 rounded-lg border border-white/5 bg-black/20 p-3">
             <div
-              className="relative h-18 w-18 p-2 shrink-0 overflow-hidden rounded-lg ring-2"
-              style={{
-                ["--tw-ring-color" as string]: accent,
-                boxShadow: `0 0 20px -4px ${accent}`,
-                backgroundColor: accent,
-              }}
+              className="relative h-18 w-18 p-2 shrink-0 overflow-hidden rounded-lg ring-2 bg-emerald-400 ring-emerald-500/20"
             >
-              {prize?.image ? (
+              {result?.image ? (
                 <img
-                  src={prize.image}
-                  alt={prize.name}
+                  src={result.image}
+                  alt={result.name}
                   className="h-full w-full object-cover"
                 />
               ) : (
@@ -199,18 +203,9 @@ export function FreebiesItem({
                 Prize won
               </p>
               <p className="truncate text-base font-semibold text-zinc-50">
-                {prize?.name ?? "Unknown prize"}
+                {result?.name ?? "Unknown prize"}
               </p>
-              {prize && (
-                <p className="text-xs text-zinc-500">
-                  {prize.percentage}% chance
-                </p>
-              )}
-            </div>
-
-            <div className="hidden shrink-0 items-center gap-1.5 text-xs text-zinc-400 sm:flex">
-              <CalendarDays className="h-3.5 w-3.5" />
-              {formatDate(result.date)}
+              <p className="text-xs text-zinc-500">{formatDate(result.date)}</p>
             </div>
           </div>
         ) : (
@@ -220,14 +215,42 @@ export function FreebiesItem({
           </div>
         )}
 
-        {/* footer */}
-        <div className="flex items-center gap-1.5 text-xs text-zinc-500">
-          <CalendarDays className="h-3.5 w-3.5" />
-          Added {formatDate(freebie.dateCreated)}
-          {result && (
-            <span className="sm:hidden">· Spun {formatDate(result.date)}</span>
-          )}
-        </div>
+        {/* spins */}
+        {!result && (
+          <div className="w-full lg:w-1/2 rounded-lg border border-zinc-800 bg-black/20 p-3">
+            <div className="mb-2 flex items-center justify-between text-xs">
+              <span className="inline-flex items-center gap-1.5 font-medium uppercase tracking-wider text-zinc-500">
+                <RotateCw className="h-3.5 w-3.5" />
+                Spins
+              </span>
+              <span
+                className={`font-semibold ${
+                  exhausted ? "text-red-400" : "text-zinc-200"
+                }`}
+              >
+                {remaining}
+                <span className="font-normal text-zinc-500">
+                  {" "}
+                  / {spinCount} left
+                </span>
+              </span>
+            </div>
+
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-800">
+              <div
+                className="h-full rounded-full transition-all"
+                style={{
+                  width: `${remainingPct}%`,
+                  backgroundColor: exhausted ? "#ef4444" : "#10b981",
+                }}
+              />
+            </div>
+
+            <p className="mt-2 text-[11px] text-zinc-500">
+              {used} used · {remaining} remaining
+            </p>
+          </div>
+        )}
       </div>
     </li>
   )

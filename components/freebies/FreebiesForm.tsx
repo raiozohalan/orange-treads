@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useMemo, useState } from "react"
-import { Button } from "../common"
+import { Button, TextField } from "../common"
 import { getWheelGroupWithPrizes } from "@/firebase/spin-wheel"
 import { LoadingSpinner } from "../icons"
 import { WheelGroupWithPrizes } from "@/types/spin-wheel"
@@ -31,6 +31,7 @@ const FreebiesForm = () => {
   const [wheelGroup, setWheelGroup] = useState<WheelGroupWithPrizes | null>(
     null
   )
+  const [spinCount, setSpinCount] = useState<number>(3)
   const [isSaving, setIsSaving] = useState<boolean>(false)
   const [isFetching, setIsFetching] = useState<boolean>(false)
 
@@ -60,6 +61,7 @@ const FreebiesForm = () => {
     ) {
       freebieDialogActions.open()
       if (freebie?.type === FormAction.Update) {
+        setSpinCount(freebie.spinCount === undefined ? 3 : freebie.spinCount)
         const getCurrentGroup = groups.find(
           (g) => g.id === freebie.wheelGroupId
         )
@@ -80,6 +82,7 @@ const FreebiesForm = () => {
   const handleClose = () => {
     setWheelGroup(null)
     setFreebie(null)
+    setSpinCount(3)
     freebieDialogActions.close()
   }
 
@@ -92,21 +95,28 @@ const FreebiesForm = () => {
       setIsSaving(true)
       let freebiesHistory: Freebies[] = []
       if (!!freebie?.id) {
+        const spinRemaining =
+          (freebie?.spinRemaining ?? 0) +
+          (spinCount - (freebie?.spinCount ?? 0))
         const res = await freebiesFirebase.updateFreebie(order.id, {
           id: freebie?.id,
           wheelGroupId: wheelGroup.id,
+          spinCount,
+          spinRemaining,
         })
-        if (!res?.freebiesHistory) throw new Error("Failed to freebie")
-        freebiesHistory = res.freebiesHistory
+        if (!res) throw new Error("Failed to freebie")
+        freebiesHistory = res
         toast.success("Freebie updated successfully", {
           toasterId: "bottom-right",
         })
       } else {
         const res = await freebiesFirebase.addFreebie(order.id, {
           wheelGroupId: wheelGroup.id,
+          spinCount,
+          spinRemaining: spinCount,
         })
-        if (!res?.freebiesHistory) throw new Error("Failed to add new order")
-        freebiesHistory = res.freebiesHistory
+        if (!res) throw new Error("Failed to add new order")
+        freebiesHistory = res
         toast.success("Freebie created successfully", {
           toasterId: "bottom-right",
         })
@@ -139,6 +149,14 @@ const FreebiesForm = () => {
             position="bottom-left"
             items={groupsMenuActions}
             disabled={isFetching || groups.length === 0}
+          />
+          <TextField
+            label="Spin Count"
+            type="number"
+            name="spinCount"
+            value={spinCount || ""}
+            onChange={(e) => setSpinCount(Number(e.target.value))}
+            required
           />
           <SpineWheelPreview
             prizes={wheelGroup?.prizes}
