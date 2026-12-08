@@ -21,9 +21,11 @@ import {
   Timestamp,
   orderBy,
   limit as fbLimit,
+  serverTimestamp,
 } from "firebase/firestore"
 import { getClientDB } from "./init"
 import { tokenize } from "./search"
+import { useAuthStore } from "@/stores/auth-store" // adjust to your store path
 
 const db = getClientDB()
 
@@ -287,6 +289,135 @@ const searchItems = async (
     .slice(0, limitTo)
 }
 
+/**
+ * Fetch docs belonging to the ACTIVE team only.
+ * Runs a single `teamId == activeTeamId` query, which the security rules can
+ * verify. Defaults to activeTeamId from the auth store; pass `teamId` to override.
+ * Extra constraints (e.g. orderBy) may need a composite index with teamId.
+ * Usage: getItemsByActiveTeam("orders_table")
+ */
+const getItemsByActiveTeam = async (
+  table: string,
+  options: {
+    teamId?: string | null
+    field?: string
+    constraints?: QueryConstraint[]
+  } = {}
+): Promise<Array<Record<string, any>>> => {
+  if (!db) return []
+
+  const {
+    teamId = useAuthStore.getState().activeTeamId,
+    field = "teamId",
+    constraints = [],
+  } = options
+
+  if (!teamId) return []
+
+  return (
+    (await queryItems(
+      query(collection(db, table), where(field, "==", teamId), ...constraints)
+    )) ?? []
+  )
+}
+
+// Team to stamp on newly created docs (orders/freebies hold a single teamId string).
+const getActiveTeamId = (): string | null =>
+  useAuthStore.getState().activeTeamId
+
+// ---------------------------------------------------------------------------
+// Team-scoped CRUD (signed-in users). Security rules are the real enforcement;
+// these helpers just keep the client in line with them.
+// For guest pages (e.g. the public spin page) use plain getItem instead.
+// ---------------------------------------------------------------------------
+
+/**
+ * Get a single doc by ID, only if it belongs to the ACTIVE team.
+ * Defaults to activeTeamId from the auth store; pass `teamId` to override.
+ * Returns null if it doesn't exist, belongs to another team, or the read fails.
+ * Usage: getTeamItem("orders_table", orderId)
+ */
+const getTeamItem = async (
+  table: string,
+  id: string,
+  teamId: string | null = useAuthStore.getState().activeTeamId
+): Promise<Record<string, any> | null> => {
+  if (!db || !teamId) return null
+
+  try {
+    const item = await getItem(table, id)
+    if (Object.keys(item).length === 0) return null
+    if (item.teamId !== teamId) return null
+    return { ...item, id }
+  } catch (e) {
+    console.error("Error getting team item: ", e)
+    return null
+  }
+}
+
+/**
+ * Create a doc stamped with teamId (active team by default) and audit dates.
+ * Returns the new doc ID, or null on failure.
+ * Usage: addTeamItem("orders_table", order)
+ */
+const addTeamItem = async <T extends Record<string, any>>(
+  table: string,
+  item: T,
+  teamId: string | null = getActiveTeamId()
+): Promise<string | null> => {
+  if (!teamId) {
+    console.error("Error adding team item: no active team")
+    return null
+  }
+  const { id: _id, ...rest } = item
+  return addItem(table, {
+    ...rest,
+    teamId,
+    dateCreated: serverTimestamp(),
+    dateUpdated: serverTimestamp(),
+  })
+}
+
+/**
+ * Update a doc. teamId, id and dateCreated are stripped so they can't be
+ * changed (rules require teamId to stay the same); dateUpdated is refreshed.
+ * Returns true on success, false on failure.
+ * Usage: updateTeamItem("orders_table", orderId, order)
+ */
+const updateTeamItem = async (
+  table: string,
+  id: string,
+  data: Record<string, any>
+): Promise<boolean> => {
+  if (!db) return false
+  try {
+    const { id: _id, teamId: _teamId, dateCreated: _created, ...rest } = data
+    await updateDoc(doc(db, table, id), {
+      ...rest,
+      dateUpdated: serverTimestamp(),
+    })
+    return true
+  } catch (e) {
+    console.error("Error updating team item: ", e)
+    return false
+  }
+}
+
+/**
+ * Delete a doc. Returns true on success, false on failure.
+ * Usage: deleteTeamItem("orders_table", orderId)
+ */
+const deleteTeamItem = async (table: string, id: string): Promise<boolean> => {
+  if (!db) return false
+  try {
+    await deleteDoc(doc(db, table, id))
+    return true
+  } catch (e) {
+    console.error("Error deleting team item: ", e)
+    return false
+  }
+}
+
 const firebaseFunctions = {
   db,
   addItem,
@@ -301,6 +432,12 @@ const firebaseFunctions = {
   getRef,
   getItemsByDateRange,
   searchItems,
+  getItemsByActiveTeam,
+  getActiveTeamId,
+  getTeamItem,
+  addTeamItem,
+  updateTeamItem,
+  deleteTeamItem,
 }
 
 export default firebaseFunctions

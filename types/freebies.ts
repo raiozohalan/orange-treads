@@ -14,6 +14,7 @@ export interface FreebiesPayload {
     wheelGroupId: string
     spinCount: number
     spinRemaining: number
+    teamId: string
 }
 
 export interface Freebies extends Omit<FreebiesPayload, "type"> {

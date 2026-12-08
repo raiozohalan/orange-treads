@@ -4,7 +4,7 @@ import { Product } from "@/types/products"
 import firebaseFunctions from "./firebase-functions"
 import { buildSearchKeywords } from "./search"
 import { buildFilterConstraints, RangeFilter } from "./filters"
-import { serverTimestamp } from "firebase/firestore"
+import { where } from "firebase/firestore"
 
 // Union-aware version of keyof: collects keys from every product variant
 type AllKeys<T> = T extends unknown ? keyof T : never
@@ -24,100 +24,100 @@ const withSearchKeywords = (product: Product) => ({
 const PRODUCTS_COLLECTION = "products_table"
 
 /**
- * Fetch all orders.
+ * Fetch all products for the active team.
+ * Returns null if there are none (or no active team is set yet).
  */
 const getProducts = async (): Promise<Product[] | null> => {
-  const data = await firebaseFunctions.getItems(PRODUCTS_COLLECTION)
+  const data = await firebaseFunctions.getItemsByActiveTeam(PRODUCTS_COLLECTION)
 
-  if (!data || Object.keys(data).length === 0) {
-    return null
-  }
-
-  return data as Product[]
+  return data.length ? (data as Product[]) : null
 }
 
 /**
  * Fetch a single product by its Firestore document ID.
- * @param prizeId - ID of the product document in the orders collection
+ * Returns null if it doesn't exist or belongs to a team you're not in.
+ * @param productId - ID of the product document in the products collection
  */
-const getItemsById = async (prizeId: string): Promise<Product | null> => {
-  const items = await firebaseFunctions.getItem(PRODUCTS_COLLECTION, prizeId)
+const getItemsById = async (productId: string): Promise<Product | null> => {
+  const item = await firebaseFunctions.getTeamItem(
+    PRODUCTS_COLLECTION,
+    productId
+  )
 
-  if (!items) return null
-
-  return items as Product
+  return item ? (item as Product) : null
 }
 
 // ---------------------------------------------------------------------------
-// Orders: add / update / delete
+// Products: add / update / delete
 // ---------------------------------------------------------------------------
 
 /**
- * Create a new product.
+ * Create a new product for the active team.
+ * Stamps teamId, dateCreated and dateUpdated.
  * Returns the new product document ID, or null if creation failed.
  */
 const addNewProduct = async (product: Product): Promise<string | null> => {
-  const newId = await firebaseFunctions.addItem(PRODUCTS_COLLECTION, {
-    ...withSearchKeywords(product),
-    dateCreated: serverTimestamp(),
-    dateUpdated: serverTimestamp(),
-  })
+  const newId = await firebaseFunctions.addTeamItem(
+    PRODUCTS_COLLECTION,
+    withSearchKeywords(product)
+  )
   return newId ?? null
 }
 
 /**
  * Update an existing product by ID.
- * Accepts a complete product payload and updates the record in Firestore.
- * Note: updateItem/deleteItem resolve to void on success (from updateDoc/
- * deleteDoc) and throw on failure, so success is determined via try/catch
- * rather than the resolved value.
+ * Accepts a complete product payload. teamId and dateCreated are never
+ * overwritten; dateUpdated is refreshed.
+ * Returns true on success, false on failure.
  */
 const updateProduct = async (
   productId: string,
   product: Product
-): Promise<boolean> => {
-  try {
-    await firebaseFunctions.updateItem(PRODUCTS_COLLECTION, productId, {
-      ...withSearchKeywords(product),
-      dateUpdated: serverTimestamp(),
-    })
-    return true
-  } catch (e) {
-    console.error("Error updating product: ", e)
-    return false
-  }
-}
+): Promise<boolean> =>
+  firebaseFunctions.updateTeamItem(
+    PRODUCTS_COLLECTION,
+    productId,
+    withSearchKeywords(product)
+  )
 
 /**
- * Delete an product by ID.
+ * Delete a product by ID.
  * This deletes the product document itself; no related records are removed.
  */
-const deleteProduct = async (productId: string): Promise<boolean> => {
-  try {
-    await firebaseFunctions.deleteItem(PRODUCTS_COLLECTION, productId)
-    return true
-  } catch (e) {
-    console.error("Error deleting product: ", e)
-    return false
-  }
-}
+const deleteProduct = async (productId: string): Promise<boolean> =>
+  firebaseFunctions.deleteTeamItem(PRODUCTS_COLLECTION, productId)
 
 export type SearchProductsOptions = {
   limitTo?: number
   filters?: Partial<Record<ProductKey, any> & RangeFilter>
 }
 
+/**
+ * Search the active team's products.
+ * The teamId constraint is required so the security rules can verify the query.
+ * Combined with keyword search and filters, Firestore may ask for a composite
+ * index; the error message includes a link to create it.
+ */
 const searchProducts = async (
   term: string,
   { limitTo = 20, filters }: SearchProductsOptions = {}
 ): Promise<Product[]> => {
+  const teamId = firebaseFunctions.getActiveTeamId()
+  if (!teamId) return []
+
   const data = await firebaseFunctions.searchItems(PRODUCTS_COLLECTION, term, {
     limitTo,
-    constraints: buildFilterConstraints(filters),
+    constraints: [
+      where("teamId", "==", teamId),
+      ...buildFilterConstraints(filters),
+    ],
   })
   return data as Product[]
 }
 
+/**
+ * Rebuild searchKeywords for the active team's products.
+ */
 const backfillSearchKeywords = async (): Promise<number> => {
   const products = (await getProducts()) ?? []
   await Promise.all(

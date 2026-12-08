@@ -128,6 +128,8 @@ const addFreebie = async (
       ...freebie,
       id: historyRef.id,
       orderId,
+      // Always inherit the order's team so the two can never disagree
+      teamId: snap.data().teamId,
       result: null,
       dateCreated: now,
       dateUpdated: now,
