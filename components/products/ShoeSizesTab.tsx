@@ -25,7 +25,7 @@ import { Button } from "../common"
 
 type TabListProps = {
   label: string
-  tabs: { id: string; label: string, icon: React.ReactNode }[]
+  tabs: { id: string; label: string, icon?: React.ReactNode }[]
   selected: string
   onSelectAction: (id: string) => void
   baseId: string

@@ -168,6 +168,7 @@ const PerfumeForm = ({ data, onClose }: ShoesFormProps) => {
                   step="0.01"
                   value={product[field]}
                   onChange={handleFormChange}
+                  required
                 />
               ))}
             </div>

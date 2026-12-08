@@ -166,6 +166,7 @@ const WatchForm = ({ data, onClose }: ShoesFormProps) => {
                   step="0.01"
                   value={watch[field]}
                   onChange={handleFormChange}
+                  required
                 />
               ))}
             </div>
