@@ -1,6 +1,13 @@
 "use client"
 import classNames from "@/utils/classNames"
-import React, { KeyboardEvent, ReactNode, useEffect, useId, useRef, useState } from "react"
+import {
+  KeyboardEvent,
+  ReactNode,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react"
 
 type MenuPosition = "top-left" | "top-right" | "bottom-left" | "bottom-right"
 
@@ -13,10 +20,11 @@ export interface MenuItem {
   danger?: boolean
 }
 
-interface MenuProps {
+export interface MenuProps {
   items: MenuItem[]
   /** Text shown on the default trigger button */
   label?: string | ReactNode
+  value?: MenuItem["label"]
   /** Custom trigger content (e.g. an icon). Replaces the label and chevron */
   trigger?: ReactNode
   /** Where the menu opens. Default: "bottom-left" */
@@ -26,6 +34,8 @@ interface MenuProps {
   className?: string
   menuClassName?: string
   containerClassName?: string
+  /** This trigger everytime the items is clicked and don't want to attach onClick events on menu items */
+  onSelect?: (item: MenuItem) => void
 }
 
 const positionClasses: Record<MenuPosition, string> = {
@@ -38,9 +48,11 @@ const positionClasses: Record<MenuPosition, string> = {
 const Menu = ({
   items,
   label = "Menu",
+  value,
   trigger,
   position = "bottom-left",
   disabled,
+  onSelect,
   fullWidth,
   className,
   menuClassName,
@@ -68,6 +80,7 @@ const Menu = ({
 
   const runItem = (item: MenuItem) => {
     if (item.disabled) return
+    if (onSelect) onSelect(item)
     item.onClick?.()
     closeMenu(true)
   }
@@ -143,15 +156,15 @@ const Menu = ({
         onClick={() => (open ? closeMenu() : openMenu())}
         onKeyDown={handleKeyDown}
         className={classNames(
-          "flex items-center justify-between gap-2 px-3 py-2 rounded-md border-2 border-gray-300 focus:outline-none focus:border-blue-500 transition-all duration-300 ease-in-out",
-          "disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none disabled:select-none",
+          "flex items-center justify-between gap-2 px-3 py-1.5 rounded-md border-2 border-gray-300 focus:outline-none focus:border-blue-500 text-gray-200",
+          "disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none disabled:select-none transition-all duration-300 ease-in-out",
           fullWidth && "w-full",
           className
         )}
       >
         {trigger ?? (
           <>
-            <span className="truncate">{label}</span>
+            <span className="flex items-center gap-1.5 truncate">{label}</span>
             <svg
               aria-hidden="true"
               viewBox="0 0 20 20"
@@ -195,6 +208,7 @@ const Menu = ({
               className={classNames(
                 "flex items-center gap-2 px-3 py-2 text-sm cursor-pointer",
                 index === activeIndex && "bg-[#3c3d40]",
+                value === item.label && "bg-blue-500",
                 item.danger && "text-red-600",
                 item.disabled && "opacity-50 cursor-not-allowed"
               )}

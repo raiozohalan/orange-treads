@@ -1,16 +1,17 @@
 "use client"
 
 import React, { useEffect, useState } from "react"
-import { Button, TextField } from "../common"
-import TextArea from "../common/TextArea"
-import ToggleSwitch from "../common/ToogleSwitch"
-import { addWheelGroup, updateWheelGroup } from "@/firebase/spin-wheel"
-import { LoadingSpinner } from "../icons"
+import { Button, TextField } from "@/components/common"
+import TextArea from "@/components/common/TextArea"
+import ToggleSwitch from "@/components/common/ToogleSwitch"
+import { addWheelGroup, updateWheelGroup } from "@/firebase/firebase-spin-wheel"
+import { LoadingSpinner } from "@/components/icons"
 import { WheelGroup } from "@/types/spin-wheel"
 import { useAppStore } from "@/providers/app-store-provider"
 import getDialogActions from "@/utils/dialog"
 import { toast } from "sonner"
-import Dialog from "../common/Dialog"
+import Dialog from "@/components/common/Dialog"
+import { useAuthStore } from "@/stores/auth-store"
 
 const InitialGroup: WheelGroup = {
   id: "",
@@ -18,6 +19,7 @@ const InitialGroup: WheelGroup = {
   description: "",
   isActive: false,
   prizeIds: [],
+  teamId: useAuthStore.getState().activeTeamId ?? "",
 }
 
 interface SpinWheelGroupFormProps {
@@ -110,7 +112,9 @@ const SpinWheelGroupForm = ({
   return (
     <Dialog id={MODAL_ID} popover="manual">
       <div className="dialog-content flex flex-col items-center justify-center w-96 py-4 px-6 bg-gray-700 rounded-lg">
-        <h2 className="text-2xl font-bold text-white">Add Group</h2>
+        <h2 className="text-2xl font-bold text-white">
+          {data?.id ? "Update" : "Add"} Group
+        </h2>
         <form
           onSubmit={handleOnSubmit}
           method="dialog"
@@ -153,6 +157,8 @@ const SpinWheelGroupForm = ({
                 <LoadingSpinner className="w-4 h-4 text-white animate-spin" />
                 Saving...
               </>
+            ) : data?.id ? (
+              "Save Group"
             ) : (
               "Add Group"
             )}

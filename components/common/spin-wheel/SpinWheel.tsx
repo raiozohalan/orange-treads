@@ -25,6 +25,8 @@ export interface SpinWheelProps {
   spinDurationMs?: number
   disabled?: boolean
   className?: string
+  showBorder?: boolean
+  remainingSpins?: number
 }
 
 interface Segment {
@@ -144,11 +146,12 @@ export default function SpinWheel({
   spinDurationMs = 4200,
   disabled = false,
   className,
+  showBorder = true,
+  remainingSpins = 3,
 }: SpinWheelProps) {
   const [rotation, setRotation] = useState(0)
   const [spinning, setSpinning] = useState(false)
-  const [winner, setWinner] = useState<Prize | null>(null)
-  const spinCount = useRef(0)
+  const spinCount = useRef(remainingSpins)
 
   const segments = useMemo(() => buildSegments(prizes), [prizes])
   const radius = size / 2
@@ -174,12 +177,10 @@ export default function SpinWheel({
       spinCount.current * extraSpins * 360 + (360 - midAngle) + jitter
 
     setSpinning(true)
-    setWinner(null)
     setRotation(target)
 
     window.setTimeout(() => {
       setSpinning(false)
-      setWinner(chosen)
       onSpinEnd?.(chosen)
     }, spinDurationMs)
   }, [spinning, disabled, prizes, segments, spinDurationMs, onSpinEnd])
@@ -194,15 +195,27 @@ export default function SpinWheel({
       <div className="relative" style={{ width: size, height: size }}>
         {/* pointer */}
         <div
-          className="absolute left-1/2 top-1.5 z-10 -translate-x-1/2 border-x-12 border-t-20 border-x-transparent border-t-white drop-shadow-2xl"
+          className="absolute left-1/2 -top-5 z-10 -translate-x-1/2 flex flex-col items-center justify-center"
           aria-hidden="true"
-        />
+        >
+          <span className="w-full text-xs text-orange-700 font-bold bg-white px-2 py-1.5 rounded-md">
+            Remaining Spins: {remainingSpins}
+          </span>
+          <div
+            className="border-x-12 border-t-20 border-x-transparent border-t-white drop-shadow-2xl"
+            style={{ width: size * 0.06, height: size * 0.1 }}
+          />
+        </div>
 
         <svg
           width={size}
           height={size}
           viewBox={`0 0 ${size} ${size}`}
-          className="rounded-full shadow-[0_0_0_6px_#2C2C2A,0_4px_14px_rgba(0,0,0,0.25)]"
+          className={
+            showBorder
+              ? "rounded-full shadow-[0_0_0_6px_#2C2C2A,0_4px_14px_rgba(0,0,0,0.25)]"
+              : ""
+          }
           style={{
             transform: `rotate(${rotation}deg)`,
             transition: spinning
@@ -266,12 +279,17 @@ export default function SpinWheel({
             onClick={handleSpin}
             disabled={spinning || disabled || prizes.length === 0}
             className={classNames(
-              "w-16 h-16 aspect-square text-sm rounded-full font-bold text-white transition-colors",
+              "aspect-square text-sm rounded-full font-bold text-white transition-colors",
               "border-2 border-solid border-white",
-              spinning
+              spinning || disabled
                 ? "cursor-default bg-neutral-400"
                 : "cursor-pointer bg-orange-600 hover:bg-orange-700"
             )}
+            style={{
+              width: size * 0.2,
+              height: size * 0.2,
+              fontSize: Math.max(12, size * 0.05),
+            }}
           >
             SPIN
           </button>

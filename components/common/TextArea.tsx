@@ -7,7 +7,7 @@ interface TextFieldProps extends React.TextareaHTMLAttributes<HTMLTextAreaElemen
   containerClassName?: string
 }
 
-const TextField = ({
+const TextArea = ({
   label,
   error,
   className,
@@ -18,7 +18,7 @@ const TextField = ({
     <div
       className={classNames("flex flex-col gap-1 w-full", containerClassName)}
     >
-      {label && <label className="text-sm text-gray-400">{label}</label>}
+      {label && <label className="flex-none text-sm text-gray-400">{label}</label>}
       <textarea
         {...props}
         className={classNames(
@@ -32,4 +32,4 @@ const TextField = ({
   )
 }
 
-export default TextField
+export default TextArea

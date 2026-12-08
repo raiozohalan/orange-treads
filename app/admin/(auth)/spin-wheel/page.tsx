@@ -1,19 +1,20 @@
 "use client"
 
 import { Button, TextField } from "@/components/common"
-import SpinWheelGroupForm from "@/components/forms/SpinWheelGroupForm"
+import SpinWheelGroupForm from "@/components/spin-wheel/forms/SpinWheelGroupForm"
 import SpinWheelPrizeForm, {
   InitialPrize,
-} from "@/components/forms/SpinWheelPrizeForm"
+} from "@/components/spin-wheel/forms/SpinWheelPrizeForm"
 import { getClientAuth } from "@/firebase/init"
 import {
+  addPrizeIdToWheelGroup,
   deleteWheelGroup,
   deleteWheelPrize,
   getWheelGroupWithPrizes,
   getWheelPrizes,
   updateWheelGroup,
-} from "@/firebase/spin-wheel"
-import { useEffect, useMemo, useState } from "react"
+} from "@/firebase/firebase-spin-wheel"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import { useAppStore } from "@/providers/app-store-provider"
 import debounce from "@/utils/debounce"
 import { ChevronRight, Edit, LifeBuoy, Plus, Trash } from "react-feather"
@@ -82,6 +83,7 @@ const page = () => {
       toast.success("Prize succesfully deleted", { toasterId: "bottom-right" })
     } catch (error) {
       console.error(error)
+      toast.success("Failed to the prize", { toasterId: "bottom-right" })
     }
   }
 
@@ -94,22 +96,19 @@ const page = () => {
       toast.success("Group succesfully deleted", { toasterId: "bottom-right" })
     } catch (error) {
       console.error(error)
+      toast.success("Failed to the group", { toasterId: "bottom-right" })
     }
   }
 
-  const handleAddPriceToGroup = async (prize: WheelPrize) => {
+  const handleAddPriceToGroup = useCallback(async (prize: WheelPrize) => {
     if (!currentGroup?.id)
       return toast.error("No current group selected", {
         toasterId: "bottom-right",
       })
 
-    const { prizeIds, prizes, ...rest } = currentGroup
-    await updateWheelGroup(currentGroup?.id, {
-      ...rest,
-      prizeIds: [...prizeIds, prize.id],
-    })
+    await addPrizeIdToWheelGroup(currentGroup.id,prize.id)
     setCurrentGroupPrizes([...currentGroup.prizes, prize])
-  }
+  }, [currentGroup])
 
   const handleSearchPrizes = useMemo(
     () =>
@@ -234,7 +233,7 @@ const page = () => {
               <Button
                 variant="secondary"
                 size="medium"
-                className="flex-none text-sm gap-1! pr-2.5 capitalize! text-gray-300!"
+                className="flex-none text-sm gap-1! pr-3.5 capitalize! text-gray-300!"
                 onClick={() =>
                   setCurrentPrize({ ...InitialPrize, type: "upsert" })
                 }
@@ -263,7 +262,7 @@ const page = () => {
               )}
             </div>
           </div>
-          {!!currentGroup?.id && <SpineWheelPreview />}
+          {!!currentGroup?.id && <SpineWheelPreview prizes={currentGroup.prizes} />}
         </div>
       </div>
     </>
