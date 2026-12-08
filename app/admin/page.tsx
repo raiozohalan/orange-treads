@@ -16,6 +16,9 @@ import { getClientAuth } from "@/firebase/init"
 import Alert, { AlertProps } from "@/components/common/Alert"
 import logo from "@/assets/logo.webp"
 import Loading from "@/components/common/Loading"
+import { UserAuth, UserPermission } from "@/types/user"
+import { teamsFirebase } from "@/firebase/firebase-teams"
+import { Timestamp } from "firebase/firestore"
 
 const defaultSignInData = {
   email: "",
@@ -46,6 +49,64 @@ const Page = () => {
     })
   }
 
+  const onCreateNewTeam = async (user: User) => {
+    try {
+      const team = await teamsFirebase.createTeam({
+        name: "My Team",
+        description: "My workspace",
+      })
+      if (!team) {
+        onSignInError(new Error("Failed to create a team for the user"))
+        return
+      }
+
+      return team
+    } catch (err) {
+      onSignInError(new Error("Error creating a new team"))
+    }
+  }
+
+  const onCreateNewUser = async (user: User) => {
+    try {
+      const now = Timestamp.now()
+
+      const newUser: UserAuth = {
+        uid: user.uid,
+        email: user.email || "",
+        permission: UserPermission.ADMIN,
+        teamIds: [],
+        dateCreated: now,
+        dateUpdated: now,
+        name: user.displayName || "",
+      }
+
+      // Use the Firebase UID as the Firestore document ID.
+      const result = await firebaseFunctions.addItem(
+        `users/${user.uid}`,
+        newUser
+      )
+
+      if (!result) {
+        onSignInError(new Error("Failed to create a new user record"))
+        return
+      }
+
+      // Create the user's initial team.
+      const team = await onCreateNewTeam(user)
+
+      if (!team) {
+        onSignInError(new Error("Failed to create a team for the new user"))
+        return
+      }
+
+      return true
+    } catch (err) {
+      console.error("Error creating new user:", err)
+      onSignInError(new Error("Error creating a new user"))
+      return
+    }
+  }
+
   const onSignInSuccess = async (user: User) => {
     try {
       setLoading(true)
@@ -53,19 +114,29 @@ const Page = () => {
       setError({ type: "error", message: "" })
       const getUser = await firebaseFunctions.getItem("users", user.uid)
 
-      if (getUser.permission) {
+      if (getUser?.permission) {
         const getPermissions = await firebaseFunctions.getItem(
           "permissions",
           getUser.permission
         )
         if (getPermissions.adminPortal) {
+          if (!getUser.teamIds || getUser.teamIds.length === 0) {
+            await onCreateNewTeam(user)
+          }
+          router.push("/admin/dashboard")
+          return
+        } else {
+          onSignInError(new Error("User does not have a permission"))
+        }
+      } else {
+        const newUserCreated = await onCreateNewUser(user)
+        if (newUserCreated) {
           router.push("/admin/dashboard")
           return
         }
-      } else {
-        onSignInError(new Error("User does not have a permission"))
       }
     } catch (err) {
+      console.error("Error fetching user data:", err)
       onSignInError(new Error("Error fetching user data"))
     } finally {
       setLoading(false)
