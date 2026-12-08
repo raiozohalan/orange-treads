@@ -4,13 +4,14 @@ import React, { useEffect, useState } from "react"
 import { Button, TextField } from "@/components/common"
 import TextArea from "@/components/common/TextArea"
 import ToggleSwitch from "@/components/common/ToogleSwitch"
-import { addWheelGroup, updateWheelGroup } from "@/firebase/spin-wheel"
+import { addWheelGroup, updateWheelGroup } from "@/firebase/firebase-spin-wheel"
 import { LoadingSpinner } from "@/components/icons"
 import { WheelGroup } from "@/types/spin-wheel"
 import { useAppStore } from "@/providers/app-store-provider"
 import getDialogActions from "@/utils/dialog"
 import { toast } from "sonner"
 import Dialog from "@/components/common/Dialog"
+import { useAuthStore } from "@/stores/auth-store"
 
 const InitialGroup: WheelGroup = {
   id: "",
@@ -18,6 +19,7 @@ const InitialGroup: WheelGroup = {
   description: "",
   isActive: false,
   prizeIds: [],
+  teamId: useAuthStore.getState().activeTeamId ?? "",
 }
 
 interface SpinWheelGroupFormProps {

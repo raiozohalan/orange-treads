@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react"
 import { Button, TextField } from "../common"
-import { getWheelGroupWithPrizes } from "@/firebase/spin-wheel"
+import { getWheelGroupWithPrizes } from "@/firebase/firebase-spin-wheel"
 import { LoadingSpinner } from "../icons"
 import { WheelGroupWithPrizes } from "@/types/spin-wheel"
 import { useAppStore } from "@/providers/app-store-provider"

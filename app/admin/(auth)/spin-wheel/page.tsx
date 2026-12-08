@@ -13,7 +13,7 @@ import {
   getWheelGroupWithPrizes,
   getWheelPrizes,
   updateWheelGroup,
-} from "@/firebase/spin-wheel"
+} from "@/firebase/firebase-spin-wheel"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { useAppStore } from "@/providers/app-store-provider"
 import debounce from "@/utils/debounce"

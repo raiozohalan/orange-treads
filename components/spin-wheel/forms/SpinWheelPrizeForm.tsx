@@ -7,7 +7,7 @@ import {
   addWheelPrize,
   getWheelPrizes,
   updateWheelPrize,
-} from "@/firebase/spin-wheel"
+} from "@/firebase/firebase-spin-wheel"
 import { LoadingSpinner } from "@/components/icons"
 import { WheelPrize } from "@/types/spin-wheel"
 import firebaseStorageFunctions from "@/firebase/firebase-storage"
