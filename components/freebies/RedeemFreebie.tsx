@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import SpinWheel, { Prize } from "../common/spin-wheel/SpinWheel"
-import { getWheelGroupPrizes } from "@/firebase/spin-wheel"
+import { getPublicWheelGroupPrizes } from "@/firebase/firebase-spin-wheel"
 import { WheelGroupWithPrizes } from "@/types/spin-wheel"
 import wheelBorder from "@/assets/freebie/wheel-border.webp"
 import logo from "@/assets/logo.webp"
@@ -46,7 +46,7 @@ const RedeemFreebie = ({ orderId, freebieId }: RedeemFreebieProps) => {
           freebieId
         )
         if (resFreebie?.wheelGroupId) {
-          const res = await getWheelGroupPrizes(resFreebie.wheelGroupId)
+          const res = await getPublicWheelGroupPrizes(resFreebie.wheelGroupId)
           if (res) {
             setFreebie(resFreebie)
             setWheelTemplate(res)
