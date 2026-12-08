@@ -4,7 +4,7 @@ export interface WheelGroup {
   description: string
   isActive: boolean
   prizeIds: string[] 
-  teamId: string
+  teamId?: string
 }
 
 export interface WheelPrize<T extends string | File = string> {
@@ -14,7 +14,7 @@ export interface WheelPrize<T extends string | File = string> {
   percentage: number
   image?: T
   isActive: boolean
-  teamId: string
+  teamId?: string
 }
 
 // Input types for create/update (no `id`, since that's assigned by Firestore

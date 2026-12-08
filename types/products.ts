@@ -285,5 +285,5 @@ export interface WatchProduct extends BaseProduct {
 export type Product = (ShoesProduct | PerfumeProduct | WatchProduct) & {
   dateCreated?: Timestamp 
   dateUpdated?: Timestamp
-  teamId: string
+  teamId?: string
 }
