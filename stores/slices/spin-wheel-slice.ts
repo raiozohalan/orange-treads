@@ -1,4 +1,6 @@
 import { WheelGroupWithPrizes, WheelPrize } from "@/types/spin-wheel"
+import { StateCreator } from "zustand"
+import { AppState } from "../app-store"
 
 export interface SpinWheelSlice {
   prizes: WheelPrize[]
@@ -24,7 +26,12 @@ export const initialSpinWheelSlice: SpinWheelSlice = {
   setGroupData: () => {},
 }
 
-export const createSpinWheelSlice = (set: any): SpinWheelSlice => ({
+export const createSpinWheelSlice: StateCreator<
+  AppState,
+  [["zustand/persist", unknown]],
+  [],
+  SpinWheelSlice
+> = (set: any): SpinWheelSlice => ({
   prizes: [],
   setPrizes: (prizes) => set({ prizes }),
   groupsWithPrizes: [],

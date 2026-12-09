@@ -81,7 +81,7 @@ const ShoesForm = ({ data, onClose }: ShoesFormProps) => {
   const handleSetAvailableSize = useCallback(
     ({ region, category, size }) => {
       setAvailableSizes((prev) => {
-        let newSizes = [...(prev?.[region]?.[category] ?? [])]
+        const newSizes = [...(prev?.[region]?.[category] ?? [])]
         const getSizeIndex = newSizes.findIndex((d) => d === size)
 
         if (getSizeIndex >= 0) {

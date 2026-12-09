@@ -6,10 +6,6 @@ export type OrderTotals = Pick<Order, "discount" | "profit" | "total">
 
 export type OrderTabId = "order-details" | "order-payments" | "freebies"
 
-export interface TabAddButtonProps {
-  orderId?: string
-}
-
 export interface TabFooterProps {
   isUpdateMode: boolean
   isSaving: boolean
@@ -29,7 +25,7 @@ export interface OrderTabDefinition {
   /** Right-hand stat in the totals row (Profit, Payments, ...) */
   Summary: ComponentType
   /** The "Add ..." button in the toolbar */
-  AddButton: ComponentType<TabAddButtonProps>
+  AddButton: ComponentType
   /** Optional footer (submit/cancel). Omit for tabs that don't submit the form. */
   Footer?: ComponentType<TabFooterProps>
 }

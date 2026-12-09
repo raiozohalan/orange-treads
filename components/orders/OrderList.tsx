@@ -1,7 +1,7 @@
 "use client"
 
 import { useAppStore } from "@/providers/app-store-provider"
-import { OrderWithAuditFields } from "@/types/orders"
+import { OrderWithAuditFields, PaymentMethod } from "@/types/orders"
 import { Button } from "../common"
 import { ChevronsRight, CreditCard, Trash } from "react-feather"
 import { TableBodySkeleton } from "../common/TableSkeleton"
@@ -116,6 +116,10 @@ const OrderRow = ({ order }: { order: OrderWithAuditFields }) => {
             setPayment({
               orderId: order.id,
               type: FormAction.Create,
+              paymentMethod: PaymentMethod.Cash,
+              id: "",
+              amount: 0,
+              date: ""
             })
           }}
         >

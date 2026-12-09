@@ -53,8 +53,8 @@ const AddPaymentForm = ({ onClose }: OrderFormProps) => {
 
   useEffect(() => {
     if (
-      payment &&
-      [FormAction.Create, FormAction.Update].includes(payment.type)
+      payment?.type &&
+      [FormAction.Create, FormAction.Update].includes(payment?.type)
     ) {
       dialogActions.open()
       const { type, orderId, ...restPaymentdetails } = payment
@@ -72,26 +72,36 @@ const AddPaymentForm = ({ onClose }: OrderFormProps) => {
 
     setPaymentDetails((prev) => {
       // switching method: drop everything that belongs to a method
-      if (field === "paymentMethod" && value !== PaymentMethod.Cash) {
+      if (field === "paymentMethod") {
         if (value === PaymentMethod.BankTransfer) {
           return {
             id: "",
             bank: Bank.Other,
             amount: prev.amount,
             date: prev.date,
-            noted: prev.note,
+            note: prev.note,
             referenceNo: "",
             paymentMethod: PaymentMethod.BankTransfer,
           }
-        } else if (value === PaymentMethod.EWallet) {
+        }
+        if (value === PaymentMethod.EWallet) {
           return {
             id: "",
             amount: prev.amount,
             date: prev.date,
-            noted: prev.note,
+            note: prev.note,
             referenceNo: "",
             paymentMethod: PaymentMethod.EWallet,
             eWalletProvider: EWalletProvider.Other,
+          }
+        }
+        if (value === PaymentMethod.Cash) {
+          return {
+            id: "",
+            amount: prev.amount,
+            date: prev.date,
+            note: prev.note,
+            paymentMethod: PaymentMethod.Cash,
           }
         }
       }

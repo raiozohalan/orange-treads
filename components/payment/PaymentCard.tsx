@@ -79,8 +79,10 @@ type PaymentCardProps = {
  * so a list of payments reads like a table and columns line up across cards.
  */
 const PaymentCard = ({ payment }: PaymentCardProps) => {
+  const currentOrder = useAppStore((state) => state.currentOrder)
   const setCurrentPayment = useAppStore((state) => state.setPayment)
   const details = renderMethodDetails(payment)
+  const orderId = currentOrder?.id ?? ""
 
   return (
     <section className="grid grid-cols-2 items-center gap-x-4 gap-y-3 rounded-lg border border-gray-700 bg-gray-900/40 p-3 text-sm transition-colors hover:border-gray-600 lg:grid-cols-[minmax(150px,1.1fr)_minmax(0,2fr)_minmax(0,2fr)_auto_auto] lg:gap-x-6 lg:px-4 lg:py-3">
@@ -132,6 +134,7 @@ const PaymentCard = ({ payment }: PaymentCardProps) => {
           onClick={() => {
             setCurrentPayment({
               ...payment,
+              orderId,
               type: FormAction.Update,
             })
           }}
@@ -145,6 +148,7 @@ const PaymentCard = ({ payment }: PaymentCardProps) => {
           onClick={() => {
             setCurrentPayment({
               ...payment,
+              orderId,
               type: FormAction.Delete,
             })
           }}
