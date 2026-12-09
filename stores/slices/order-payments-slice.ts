@@ -1,11 +1,13 @@
 import { FormAction } from "@/types/common"
 import { OrderPayment } from "@/types/orders"
+import { AppState } from "../app-store"
+import { StateCreator } from "zustand"
 
 type PaymentForm = OrderPayment & { type: FormAction; orderId: string }
 
 export interface OrderPaymentsSlice {
   payment: PaymentForm | null
-  setPayment: (payment: Partial<PaymentForm> | null) => void
+  setPayment: (payment: PaymentForm | null) => void
 }
 
 export const initialOrderPaymentsSlice: OrderPaymentsSlice = {
@@ -13,7 +15,12 @@ export const initialOrderPaymentsSlice: OrderPaymentsSlice = {
   setPayment: () => {},
 }
 
-export const createOrderPaymentsSlice = (set: any): OrderPaymentsSlice => ({
+export const createOrderPaymentsSlice: StateCreator<
+  AppState,
+  [["zustand/persist", unknown]],
+  [],
+  OrderPaymentsSlice
+> = (set): OrderPaymentsSlice => ({
   payment: null,
   setPayment: (payment) => set({ payment }),
 })

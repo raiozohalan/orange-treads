@@ -29,7 +29,7 @@ import { useAuthStore } from "@/stores/auth-store" // adjust to your store path
 
 const db = getClientDB()
 
-const addItem = async <T extends Record<string, any>>(
+const addItem = async <T extends Record<string, unknown>>(
   path: string,
   item: T
 ): Promise<string | null> => {

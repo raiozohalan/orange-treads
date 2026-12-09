@@ -1,9 +1,9 @@
-import React, { ReactNode, useEffect, useState } from "react"
+import { ReactNode, useEffect, useState } from "react"
 import Button from "./Button"
 import getDialogActions from "@/utils/dialog"
 import { LoadingSpinner } from "../icons"
 import Dialog from "./Dialog"
-import { AlertCircle, DivideCircle } from "react-feather"
+import { AlertCircle } from "react-feather"
 
 type ConfirmationVariant = "default" | "warning" | "danger"
 

@@ -5,7 +5,7 @@ import AddOrderFormModal from "@/components/orders/AddOrderFormModal"
 import { useAppStore } from "@/providers/app-store-provider"
 import { Plus, Table } from "react-feather"
 import OrderList from "@/components/orders/OrderList"
-import { useEffect } from "react"
+import { Suspense, useEffect } from "react"
 import { ordersFirebase } from "@/firebase/firebase-orders"
 import { FormAction } from "@/types/common"
 
@@ -29,7 +29,7 @@ const Page = () => {
   }, [])
 
   return (
-    <>
+    <Suspense fallback={null}>
       <AddOrderFormModal />
       <div className="h-full min-h-0 flex flex-col items-stretch justify-start px-6 overflow-scroll bg-inherit">
         <div className="sticky top-0 left-0 flex-none flex items-center h-12 pt-15 pb-7 font-bold bg-inherit border-b border-gray-800">
@@ -49,7 +49,7 @@ const Page = () => {
           <OrderList />
         </div>
       </div>
-    </>
+    </Suspense>
   )
 }
 

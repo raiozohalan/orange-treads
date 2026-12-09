@@ -61,6 +61,9 @@ const AddButton = () => {
         onClick={() =>
           setFreebie({
             type: FormAction.Create,
+            wheelGroupId: "",
+            spinCount: 3,
+            spinRemaining: 3,
           })
         }
       />

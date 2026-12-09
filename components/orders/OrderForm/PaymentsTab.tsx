@@ -6,9 +6,9 @@ import { money } from "@/utils/currency"
 import { FormAction } from "@/types/common"
 import PaymentsList from "../../payment/PaymentsList"
 import AddTabButton from "./AddTabButton"
-import type { OrderTabDefinition, TabAddButtonProps } from "./types"
+import type { OrderTabDefinition } from "./types"
 import ConfirmationModal from "@/components/common/ConfirmationModal"
-import { PAYMENT_METHOD_LABELS } from "@/types/orders"
+import { PAYMENT_METHOD_LABELS, PaymentMethod } from "@/types/orders"
 import { paymentsFirebase } from "@/firebase/firebase-payments"
 
 const Summary = () => {
@@ -23,17 +23,17 @@ const Summary = () => {
   )
 }
 
-const AddButton = ({ orderId }: TabAddButtonProps) => {
+const AddButton = () => {
   const currentOrder = useAppStore((state) => state.currentOrder)
   const setCurrentOrder = useAppStore((state) => state.setCurrentOrder)
   const payment = useAppStore((state) => state.payment)
   const setPayment = useAppStore((state) => state.setPayment)
 
-  const methodLabel = payment
+  const methodLabel = payment?.paymentMethod
     ? PAYMENT_METHOD_LABELS[payment.paymentMethod]
     : ""
   const handleDeletePayment = async () => {
-    if (!payment || !currentOrder?.id) return
+    if (!payment?.id || !currentOrder?.id) return
 
     const result = await paymentsFirebase.deletePayment(
       currentOrder.id,
@@ -78,7 +78,16 @@ const AddButton = ({ orderId }: TabAddButtonProps) => {
       />
       <AddTabButton
         label="Add Payment"
-        onClick={() => setPayment({ orderId, type: FormAction.Create })}
+        onClick={() =>
+          setPayment({
+            id: "",
+            orderId: currentOrder?.id || "",
+            type: FormAction.Create,
+            paymentMethod: PaymentMethod.Cash,
+            amount: 0,
+            date: "",
+          })
+        }
       />
     </>
   )

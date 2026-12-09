@@ -82,7 +82,7 @@ export type OrderPaymentPayload = Omit<CashPayment | EWalletPayment | BankPaymen
 }
 
 export interface Order {
-  id?: string
+  id: string
   customerName: string
   downPayment: number
   address: string

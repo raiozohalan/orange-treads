@@ -121,7 +121,7 @@ const OrderForm = ({ orderId }: { orderId?: string }) => {
             {activeTab.label !== "Freebies" && <Dot />}
             <Summary />
           </div>
-          <AddButton orderId={orderId} />
+          <AddButton />
         </div>
 
         {/* Active tab body */}

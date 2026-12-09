@@ -12,7 +12,6 @@ import {
   deleteWheelPrize,
   getWheelGroupWithPrizes,
   getWheelPrizes,
-  updateWheelGroup,
 } from "@/firebase/firebase-spin-wheel"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { useAppStore } from "@/providers/app-store-provider"
@@ -29,7 +28,7 @@ import PrizeCardSkeleton from "@/components/spin-wheel/PrizeCardSkeleton"
 const auth = getClientAuth()
 type GroupAction = "add" | "update" | "delete"
 
-const page = () => {
+const Page = () => {
   const groups = useAppStore((state) => state.groupsWithPrizes)
   const setGroup = useAppStore((state) => state.setGroupsWithPrizes)
   const currentGroup = useAppStore((state) => state.currentGroup)
@@ -269,4 +268,4 @@ const page = () => {
   )
 }
 
-export default page
+export default Page

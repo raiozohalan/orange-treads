@@ -1,12 +1,13 @@
 import { FormAction } from "@/types/common"
 import { Freebies, FreebiesPayload } from "@/types/freebies"
-import { OrdersSlice } from "./orders-slice"
+import { AppState } from "../app-store"
+import { StateCreator } from "zustand"
 
 type FreebiesForm = FreebiesPayload & { type: FormAction }
 
 export interface FreebiesSlice {
   freebie: FreebiesForm | null
-  setFreebie: (freebie: Partial<FreebiesForm> | null) => void
+  setFreebie: (freebie: FreebiesForm | null) => void
   freebiesHistory: Freebies[]
   setFreebiesHistory: (freebies: Freebies[]) => void
 }
@@ -18,7 +19,12 @@ export const initialFreebiesSlice: FreebiesSlice = {
   setFreebiesHistory: () => {},
 }
 
-export const createFreebiesSlice = (set: any): FreebiesSlice => ({
+export const createFreebiesSlice: StateCreator<
+  AppState,
+  [["zustand/persist", unknown]],
+  [],
+  FreebiesSlice
+> = (set): FreebiesSlice => ({
   freebie: null,
   setFreebie: (freebie) => set({ freebie }),
   freebiesHistory: [],
@@ -27,4 +33,3 @@ export const createFreebiesSlice = (set: any): FreebiesSlice => ({
       freebiesHistory: freebies,
     }),
 })
-  

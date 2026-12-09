@@ -31,14 +31,14 @@ export type AppStoreInit = Partial<AppState>
 export const createAppStore = (init?: AppStoreInit) =>
   createStore<AppState>()(
     persist(
-      (set) => ({
+      (set, get, store) => ({
         ...init,
-        ...createSpinWheelSlice(set),
-        ...createOrdersSlice(set),
-        ...createOrderPaymentsSlice(set),
-        ...createOrderProductsSlice(set),
-        ...createFreebiesSlice(set),
-        ...createProductsSlice(set),
+        ...createSpinWheelSlice(set, get, store),
+        ...createOrdersSlice(set, get, store),
+        ...createOrderPaymentsSlice(set, get, store),
+        ...createOrderProductsSlice(set, get, store),
+        ...createFreebiesSlice(set, get, store),
+        ...createProductsSlice(set, get, store),
       }),
       { name: "orange-treads" }
     )

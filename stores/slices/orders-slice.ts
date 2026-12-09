@@ -1,5 +1,7 @@
 import { FormAction } from "@/types/common"
 import { Order, OrderWithAuditFields } from "@/types/orders"
+import { StateCreator } from "zustand"
+import { AppState } from "../app-store"
 
 interface OrderForm extends OrderWithAuditFields {
   type: FormAction
@@ -33,7 +35,12 @@ export const initialOrdersSlice: OrdersSlice = {
   deleteOrder: () => {},
 }
 
-export const createOrdersSlice = (set: any): OrdersSlice => ({
+export const createOrdersSlice: StateCreator<
+  AppState,
+  [["zustand/persist", unknown]],
+  [],
+  OrdersSlice
+> = (set: any): OrdersSlice => ({
   isFetchingOrders: false,
   setFetchingOrders: (isLoading) => set({ isFetchingOrders: isLoading }),
   orders: [],

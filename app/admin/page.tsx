@@ -49,7 +49,7 @@ const Page = () => {
     })
   }
 
-  const onCreateNewTeam = async (user: User) => {
+  const onCreateNewTeam = async () => {
     try {
       const team = await teamsFirebase.createTeam({
         name: "My Team",
@@ -83,7 +83,7 @@ const Page = () => {
       // Use the Firebase UID as the Firestore document ID.
       const result = await firebaseFunctions.addItem(
         `users/${user.uid}`,
-        newUser
+        { ...newUser }
       )
 
       if (!result) {
@@ -92,7 +92,7 @@ const Page = () => {
       }
 
       // Create the user's initial team.
-      const team = await onCreateNewTeam(user)
+      const team = await onCreateNewTeam()
 
       if (!team) {
         onSignInError(new Error("Failed to create a team for the new user"))
@@ -121,7 +121,7 @@ const Page = () => {
         )
         if (getPermissions.adminPortal) {
           if (!getUser.teamIds || getUser.teamIds.length === 0) {
-            await onCreateNewTeam(user)
+            await onCreateNewTeam()
           }
           router.push("/admin/dashboard")
           return

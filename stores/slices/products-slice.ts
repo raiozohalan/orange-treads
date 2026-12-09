@@ -1,5 +1,7 @@
 import { FormAction } from "@/types/common"
 import { Product } from "@/types/products"
+import { StateCreator } from "zustand"
+import { AppState } from "../app-store"
 
 type ProductForm = Product & {
   actionType: FormAction
@@ -28,7 +30,12 @@ export const initialOrdersSlice: ProductsSlice = {
   deleteProduct: () => {},
 }
 
-export const createProductsSlice = (set: any): ProductsSlice => ({
+export const createProductsSlice: StateCreator<
+  AppState,
+  [["zustand/persist", unknown]],
+  [],
+  ProductsSlice
+> = (set: any): ProductsSlice => ({
   isFetchingProducts: false,
   setFetchingProducts: (isFetching: boolean) =>
     set({ isFetchingProducts: isFetching }),

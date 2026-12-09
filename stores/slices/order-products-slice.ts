@@ -1,6 +1,8 @@
 import { OrderItems } from "@/types/orders"
 import { Product } from "@/types/products"
 import { OrdersSlice } from "./orders-slice"
+import { AppState } from "../app-store"
+import { StateCreator } from "zustand"
 
 export interface OrderProductsSlice {
   isFetchingOrderProducts: boolean
@@ -26,7 +28,12 @@ export const initialOrderProductsSlice: OrderProductsSlice = {
   deleteOrderitem: () => {},
 }
 
-export const createOrderProductsSlice = (set: any): OrderProductsSlice => ({
+export const createOrderProductsSlice: StateCreator<
+  AppState,
+  [["zustand/persist", unknown]],
+  [],
+  OrderProductsSlice
+> = (set: any): OrderProductsSlice => ({
   isFetchingOrderProducts: false,
   setFetchingOrderProducts: (isLoading) =>
     set({ isFetchingOrderProducts: isLoading }),
@@ -49,7 +56,7 @@ export const createOrderProductsSlice = (set: any): OrderProductsSlice => ({
     })),
   updateOrderitem: (item) =>
     set((state: OrdersSlice) => {
-      let defaultTotals = {
+      const defaultTotals = {
         total: state.currentOrder?.total || 0,
         profit: state.currentOrder?.profit || 0,
         discount: state.currentOrder?.discount || 0,
