@@ -1,4 +1,3 @@
-// hooks/useMediaQuery.ts
 "use client"
 
 import { useEffect, useState } from "react"
