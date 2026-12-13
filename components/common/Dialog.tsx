@@ -22,7 +22,7 @@ const Dialog = ({
         className
       )}
     >
-      <div className="flex items-center justify-center w-full h-full">
+      <div className="flex items-center justify-center w-full h-full px-4 py-2">
         {children}
       </div>
     </dialog>

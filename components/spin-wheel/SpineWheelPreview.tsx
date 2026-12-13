@@ -15,12 +15,14 @@ type SpineWheelPreviewProps = {
   isPreview?: boolean
   /** "column": wheel on top, list below. "row": wheel on the left, list on the right. */
   layout?: "row" | "column"
+  wheelSize?: number
 }
 
 const SpineWheelPreview = ({
   prizes = [],
   isPreview = false,
   layout = "column",
+  wheelSize = 340,
 }: SpineWheelPreviewProps) => {
   const isRow = layout === "row"
 
@@ -37,10 +39,15 @@ const SpineWheelPreview = ({
             : "overflow-y-auto"
         )}
       >
-        <div className={classNames(isRow ? "flex-none flex items-center" : "")}>
+        <div
+          className={classNames(
+            "flex-none flex ",
+            isRow ? "items-center" : "justify-center"
+          )}
+        >
           {prizes.length >= 2 ? (
             <SpinWheel
-              size={340}
+              size={wheelSize}
               prizes={prizes}
               onSpinEnd={(prize) => console.log("Winner:", prize)}
               className="flex-none"
