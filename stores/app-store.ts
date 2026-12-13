@@ -61,3 +61,5 @@ export const createAppStore = (init?: AppStoreInit) =>
       { name: "orange-treads" }
     )
   )
+
+export type AppStoreApi = ReturnType<typeof createAppStore>
