@@ -3,7 +3,6 @@
 import classNames from "@/utils/classNames"
 import { usePathname } from "next/dist/client/components/navigation"
 import { BarChart2, LifeBuoy, Menu, ShoppingBag, Table } from "react-feather"
-import { getClientAuth } from "@/firebase/init"
 import { ReactNode } from "react"
 import { useScreenSize } from "@/utils/useScreenSize"
 import { useAppStore } from "@/providers/app-store-provider"
@@ -37,12 +36,9 @@ const SIDEBAR_LINKS: {
   },
 ]
 
-const auth = getClientAuth()
-
 const BottomBar = () => {
   const pathname = usePathname()
   const { isDesktop } = useScreenSize()
-  const showSidebar = useAppStore((state) => state.settings.showSidebar)
   const setSettings = useAppStore((state) => state.setSettings)
 
   const showMenu = () => {
@@ -54,7 +50,7 @@ const BottomBar = () => {
   return (
     <nav
       className={classNames(
-        "absolute bg-gray-800 left-0 bottom-0 flex-none flex justify-between",
+        "absolute bg-gray-800 left-0 bottom-0 h-[70px] flex-none flex justify-between overflow-hidden",
         "w-full h-fit p-2"
       )}
     >

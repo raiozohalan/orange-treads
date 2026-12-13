@@ -22,11 +22,11 @@ function TemplateLayout({
 
   return (
     <AuthProvider>
-      <div className="flex-1 flex flex-col lg:flex-row min-h-screen">
+      <div className="relative flex-1 flex flex-col justify-start items-center lg:items-start lg:flex-row min-h-screen">
         <div className="flex-none">
           <Sidebar />
         </div>
-        <div className="flex-1 bg-[#121213] h-screen max-h-screen overflow-hidden">
+        <div className="flex-1 flex flex-col w-full h-[calc(100dvh-70px)] lg:h-screen max-h-[calc(100dvh-70px)] lg:max-h-screen bg-[#121213] overflow-hidden">
           {children}
         </div>
         <BottomBar />
